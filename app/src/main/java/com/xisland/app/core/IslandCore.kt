@@ -3,6 +3,7 @@ package com.xisland.app.core
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 enum class IslandTheme(val label: String, val surface: Long, val accent: Long, val ink: Long, val outline: Long) {
     AMOLED("AMOLED", 0xFF050505, 0xFFB9FA7A, 0xFFF8F9FA, 0xFF30333A),
@@ -26,6 +27,23 @@ data class IslandConfig(
 ) { val accent: Long get() = (accentTheme ?: theme).accent }
 
 data class Bounds(val left: Int, val top: Int, val right: Int, val bottom: Int)
+
+internal data class CompactSize(val widthPx: Int, val heightPx: Int)
+
+internal fun compactSizeFor(config: IslandConfig, density: Float, cutout: Bounds?, hasActivity: Boolean): CompactSize {
+    fun dp(value: Int) = (value * density).roundToInt()
+    // Android may report a cutout that includes a tall safe region, not just the lens.
+    // It can anchor the island and reserve horizontal room, but must not override its height.
+    val height = dp(config.heightDp).coerceAtLeast(1)
+    val cutoutWidth = cutout?.let { (it.right - it.left).coerceAtLeast(0) }
+    val width = if (config.shape == IslandShape.RING && !hasActivity) {
+        max(height, (cutoutWidth ?: dp(19)) + dp(8))
+    } else {
+        max(dp(config.widthDp), (cutoutWidth ?: 0) + dp(16))
+    }
+    return CompactSize(width, height)
+}
+
 data class Anchor(val center: Int, val top: Int)
 fun anchorFor(screenWidth: Int, islandWidth: Int, height: Int, fallbackCenterY: Int,
               cutout: Bounds?, dx: Int, dy: Int): Anchor {

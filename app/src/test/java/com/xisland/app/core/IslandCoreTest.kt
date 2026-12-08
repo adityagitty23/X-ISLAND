@@ -32,4 +32,28 @@ class IslandCoreTest {
         assertEquals(Anchor(900, 55), anchorFor(1080, 360, 90, 60, null, 1000, 40))
         assertEquals(Anchor(180, 0), anchorFor(1080, 360, 90, 10, null, -1000, -40))
     }
+    @Test fun compactHeightFollowsBothSliderEndsEvenWithATallCutout() {
+        val cutout = Bounds(518, 0, 562, 136)
+        val config = IslandConfig()
+        val short = compactSizeFor(config.copy(heightDp = 24), 2.625f, cutout, hasActivity = false)
+        val tall = compactSizeFor(config.copy(heightDp = 48), 2.625f, cutout, hasActivity = false)
+        assertEquals(63, short.heightPx)
+        assertEquals(126, tall.heightPx)
+        assertEquals(short.widthPx, tall.widthPx)
+
+        val shortAnchor = anchorFor(1080, short.widthPx, short.heightPx, 0, cutout, 0, 0)
+        val tallAnchor = anchorFor(1080, tall.widthPx, tall.heightPx, 0, cutout, 0, 0)
+        assertEquals(540, shortAnchor.center)
+        assertEquals(shortAnchor.center, tallAnchor.center)
+        assertEquals(68, shortAnchor.top + short.heightPx / 2)
+        assertEquals(68, tallAnchor.top + tall.heightPx / 2)
+    }
+
+    @Test fun ringAndActivitySizingKeepTheirWidthRulesWithoutOverridingHeight() {
+        val cutout = Bounds(490, 0, 590, 141)
+        val ring = IslandConfig(shape = IslandShape.RING, heightDp = 24)
+        assertEquals(CompactSize(116, 48), compactSizeFor(ring, 2f, cutout, hasActivity = false))
+        assertEquals(CompactSize(236, 48), compactSizeFor(ring, 2f, cutout, hasActivity = true))
+        assertEquals(CompactSize(54, 48), compactSizeFor(ring, 2f, null, hasActivity = false))
+    }
 }

@@ -7,7 +7,6 @@ import android.hardware.display.DisplayManager
 import android.view.*
 import android.view.animation.PathInterpolator
 import com.xisland.app.core.*
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -116,18 +115,19 @@ internal class IslandWindow(
             ?.filter { it.top < dp(55) && it.height() in 1..dp(100) }
             ?.minByOrNull { kotlin.math.abs(it.centerX() - width / 2) }
         val statusBar = insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top
-        val compactHeight = max(dp(config.heightDp), cutout?.let { it.height() + dp(4) } ?: 0)
-        val compactWidth = if (sample.clock == null && !sample.charging && config.shape == IslandShape.RING) {
-            max(compactHeight, (cutout?.width() ?: dp(19)) + dp(8))
-        } else max(dp(config.widthDp), (cutout?.width() ?: 0) + dp(16))
-        val w = (if (panel == Panel.COMPACT) compactWidth else min(width - dp(16), dp(344))).coerceIn(1, width)
+        val cutoutBounds = cutout?.let { Bounds(it.left, it.top, it.right, it.bottom) }
+        val compact = compactSizeFor(
+            config, windowContext.resources.displayMetrics.density, cutoutBounds,
+            hasActivity = sample.clock != null || sample.charging
+        )
+        val w = (if (panel == Panel.COMPACT) compact.widthPx else min(width - dp(16), dp(344))).coerceIn(1, width)
         val h = when (panel) {
-            Panel.COMPACT -> compactHeight
+            Panel.COMPACT -> compact.heightPx
             Panel.TOOLS -> dp(194)
             Panel.ACTIVITY -> dp(if (sample.clock != null) 147 else 124)
         }
-        val anchor = anchorFor(width, w, compactHeight, (statusBar / 2).takeIf { it > 0 } ?: dp(20),
-            cutout?.let { Bounds(it.left, it.top, it.right, it.bottom) }, dp(config.xDp), dp(config.yDp))
+        val anchor = anchorFor(width, w, compact.heightPx, (statusBar / 2).takeIf { it > 0 } ?: dp(20),
+            cutoutBounds, dp(config.xDp), dp(config.yDp))
         val anchorText = if (cutout != null) "Camera cutout found" else "Centered fallback"
         if (lastAnchor != anchorText) {
             lastAnchor = anchorText

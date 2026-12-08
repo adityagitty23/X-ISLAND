@@ -3,7 +3,7 @@
 Native Android Dynamic Island with hybrid themes and fluid animations.
 
 A root-free, local-first Dynamic Island-inspired overlay for Nothing Phone (2).
-This repository holds the **0.1.0-alpha01 device-test build**, not the complete V1.0.
+This repository holds the **0.1.0-alpha02 device-test build**, not the complete V1.0.
 
 ### Install and test
 

@@ -2,6 +2,7 @@
 
 1. Launch before granting overlay permission; verify a clear Settings link and no island if denied.
 2. Grant permission and start. Go to the launcher and another app. Check alignment, normal status-bar touches and unrelated screen touches. Adjust vertical offset where the OEM reserves the status bar.
+   - While the island is on, adjust **Camera fit → Pill height** from 24 dp to 48 dp and back. The compact pill should resize live and stay centered on the cutout. The expanded controls should still fit their content.
 3. Long-press the idle island. Confirm each system tile opens the matching Android UI. Pull back; ensure unrelated app controls still work.
 4. Start the 1-minute timer, switch apps, pause, resume and clear. Check completion across app switches with notifications permitted. For this alpha, do not rely on it as an alarm during deep sleep or process termination.
 5. Start stopwatch. Change appearance and calibration. Stop/restart the island and verify preferences persist.

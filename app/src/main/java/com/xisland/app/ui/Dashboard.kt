@@ -61,7 +61,7 @@ fun IslandDashboard(overlayAllowed: Boolean, setOverlay: (Boolean) -> Unit, upda
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("FIELD BUILD  /  01", color = uiAccent, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+                    Text("FIELD BUILD  /  02", color = uiAccent, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
                     Text("0.1.0 ALPHA", color = fog, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                 }
                 Text("X-ISLAND", fontSize = 42.sp, fontWeight = FontWeight.Black, letterSpacing = (-1.4).sp)
@@ -102,7 +102,8 @@ fun IslandDashboard(overlayAllowed: Boolean, setOverlay: (Boolean) -> Unit, upda
                 }
                 CardPanel("Camera fit", "CALIBRATION") {
                     SettingSlider("Width", config.widthDp, 80f..182f) { update(config.copy(widthDp = it)) }
-                    SettingSlider("Height", config.heightDp, 24f..48f) { update(config.copy(heightDp = it)) }
+                    SettingSlider("Pill height", config.heightDp, 24f..48f) { update(config.copy(heightDp = it)) }
+                    Text("Pill height changes the compact island. Expanded panels keep space for their controls.", color = fog, fontSize = 12.sp)
                     SettingSlider("Horizontal offset", config.xDp, -80f..80f) { update(config.copy(xDp = it)) }
                     SettingSlider("Vertical offset", config.yDp, -20f..80f) { update(config.copy(yDp = it)) }
                     TextButton(onClick = { update(config.copy(widthDp = 118, heightDp = 32, xDp = 0, yDp = 0)) }) { Text("Reset camera fit") }
