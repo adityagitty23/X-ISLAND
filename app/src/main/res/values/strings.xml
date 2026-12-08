@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">X-ISLAND</string>
+    <style name="Theme.XIsland" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0E0F13</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:colorAccent">#B9FA7A</item>
+    </style>
+</resources>

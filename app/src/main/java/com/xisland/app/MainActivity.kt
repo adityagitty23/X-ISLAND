@@ -1,0 +1,92 @@
+package com.xisland.app
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
+import com.xisland.app.core.IslandStore
+import com.xisland.app.overlay.IslandService
+import com.xisland.app.ui.IslandDashboard
+
+class MainActivity : ComponentActivity() {
+    private var overlayAllowed by mutableStateOf(false)
+
+    private val notificationRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        startOverlay()
+    }
+
+    private val torchRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) Toast.makeText(this, "Flashlight access granted. Tap the island control again.", Toast.LENGTH_LONG).show()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleTorchIntent(intent)
+    }
+
+    private fun handleTorchIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra("requestTorch", false) == true &&
+            checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            intent.removeExtra("requestTorch")
+            torchRequest.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        IslandStore.load(applicationContext)
+        handleTorchIntent(intent)
+        setContent {
+            IslandDashboard(
+                overlayAllowed = overlayAllowed,
+                setOverlay = { enabled ->
+                    when {
+                        !enabled -> stopService(Intent(this, IslandService::class.java))
+                        !overlayAllowed -> openOverlaySettings()
+                        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+                            !getPreferences(MODE_PRIVATE).getBoolean("askedNotifications", false) -> {
+                            getPreferences(MODE_PRIVATE).edit().putBoolean("askedNotifications", true).apply()
+                            notificationRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        else -> startOverlay()
+                    }
+                },
+                update = { IslandStore.set(applicationContext, it) }
+            )
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        overlayAllowed = Settings.canDrawOverlays(this)
+    }
+
+    private fun openOverlaySettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+        } catch (_: RuntimeException) {
+            Toast.makeText(this, "Open Settings and look for Display over other apps.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun startOverlay() {
+        if (!Settings.canDrawOverlays(this)) return openOverlaySettings()
+        try {
+            ContextCompat.startForegroundService(this, Intent(this, IslandService::class.java))
+        } catch (_: RuntimeException) {
+            Toast.makeText(this, "Android did not let X-ISLAND start.", Toast.LENGTH_LONG).show()
+        }
+    }
+}
