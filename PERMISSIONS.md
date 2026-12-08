@@ -7,11 +7,11 @@
 | Boot completed | Optional behavior, off by default | Start the previously enabled pet after reboot and unlock only if the user enables Restore after phone restart |
 | Post notifications | Optional | Foreground service notification visibility in shade and timer-finished alert. If denied, the clock can still run but its alert is not posted |
 | Camera | Optional, requested only when flashlight is tapped | Control the torch through public CameraManager APIs; no capture |
-| Notification access | No, planned opt-in | Mirror only approved app content and invoke supported reply action explicitly |
+| Notification access | Optional; off until granted and enabled | Mirror new notices from explicitly selected apps while pet is enabled and unlocked; no reply or dismissal access used |
 | Notification policy access | No | Do not enable broad DND merely to hide another app's popup; evaluate only opt-in policies |
 | Accessibility, storage, microphone, screen capture, internet | No | Not required by this build |
 
-Private settings stay on-device in this milestone. No analytics, network permission, mandatory account, or backend. Later notification handling must redact sensitive previews and avoid persisting bodies by default.
+Private settings stay on-device in this milestone. No analytics, network permission, mandatory account, or backend. Only selected app identifiers and settings are stored. Optional preview text is transient and on-device only; the popup uses Android's secure-window flag, and never appears over the lock screen. Android controls its redactions and user-profile restrictions. No companion-device association or accessibility workaround is used.
 
 - Android places [application overlays below the status bar and IME](https://developer.android.com/reference/android/view/WindowManager.LayoutParams#TYPE_APPLICATION_OVERLAY). [Blur-behind](https://developer.android.com/reference/android/view/Window.html#setBackgroundBlurRadius(int)) operates below the overlay and may be disabled by hardware or the OS. A dimming fallback does not blur pixels or status icons.
 - [Notification channel behavior](https://developer.android.com/design/ui/mobile/guides/home-screen/notifications) belongs to Android and the user. DND [suppression of peeking](https://developer.android.com/reference/android/app/NotificationManager.Policy#SUPPRESSED_EFFECT_PEEK) is a DND behavior, not permission to silently change another app's channel. Do not cancel originals. [Android redacts sensitive notification content](https://developer.android.com/about/versions/15/behavior-changes-all#security) regardless of mirroring preferences.

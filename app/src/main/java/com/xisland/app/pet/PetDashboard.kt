@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xisland.app.core.IslandStore
+import com.xisland.app.alerts.NotificationStudio
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -44,7 +45,8 @@ internal fun parseOutline(value: String): Int? {
 }
 
 @Composable
-internal fun PetDashboard(overlayAllowed: Boolean, setOverlay: (Boolean) -> Unit, update: (PetAppearance) -> Unit) {
+internal fun PetDashboard(overlayAllowed: Boolean, notificationAccess: Boolean,
+    openNotificationAccess: () -> Unit, setOverlay: (Boolean) -> Unit, update: (PetAppearance) -> Unit) {
     val a by PetSettings.appearance.collectAsStateWithLifecycle()
     val running by IslandStore.overlay.collectAsStateWithLifecycle()
     val sizeRange = 50f..92f
@@ -71,6 +73,7 @@ internal fun PetDashboard(overlayAllowed: Boolean, setOverlay: (Boolean) -> Unit
                     Toggle("Restore after phone restart", a.restoreAfterRestart) { update(a.copy(restoreAfterRestart = it)) }
                     Text("The pet only returns after unlock, and only if you left it running.")
                     Text("Hold to open controls. Triple tap to move; tap outside to save.")
+                    NotificationStudio(notificationAccess, openNotificationAccess)
                     Text("Character", style = MaterialTheme.typography.titleLarge)
                     Selector("Body shape", a.shape.label, PetShape.entries.map { it.label }) { update(a.copy(shape = PetShape.entries[it])) }
                     Selector("Eye expression", a.expression.label, PetEye.entries.map { it.label }) { update(a.copy(expression = PetEye.entries[it])) }
@@ -104,7 +107,7 @@ internal fun PetDashboard(overlayAllowed: Boolean, setOverlay: (Boolean) -> Unit
                     Selector("Double-tap shortcut", a.shortcut.label, PetShortcut.entries.map { it.label }) {
                         update(a.copy(shortcut = PetShortcut.entries[it]))
                     }
-                    Text("Test build · Third-party notifications and live activity integrations are not in this build.")
+                    Text("Test build · In-pet replies and third-party live activities are not in this build.")
                 }
             }
         }

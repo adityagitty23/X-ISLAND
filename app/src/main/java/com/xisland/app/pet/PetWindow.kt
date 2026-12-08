@@ -23,6 +23,10 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.view.ViewCompat
+import com.xisland.app.alerts.PetAlert
+import com.xisland.app.alerts.PetAlertFeed
+import com.xisland.app.alerts.PetPopupWindow
+import com.xisland.app.alerts.ScreenBox
 import com.xisland.app.core.ClockKind
 import com.xisland.app.core.IslandStore
 import com.xisland.app.core.clockLabel
@@ -50,6 +54,8 @@ internal class PetWindow(
     private var editPoint: PetPoint? = null
     private var shownPoint = PetPoint(0, 0)
     private var snap = IslandSnapshot()
+    private var alert: PetAlert? = null
+    private val popup = PetPopupWindow(wc)
     private var progress = 0f
     private var supportsBlur = wm.isCrossWindowBlurEnabled
     private val blurChanged = Consumer<Boolean> { enabled -> supportsBlur = enabled; drawTransition() }
@@ -196,6 +202,7 @@ internal class PetWindow(
             if (!attached) return
             root.visibility = View.VISIBLE
             pet.invalidate()
+            refreshPopup()
             return
         }
         if (attached) { relayout(); return }
@@ -207,6 +214,7 @@ internal class PetWindow(
             attached = true
             wm.addCrossWindowBlurEnabledListener(wc.mainExecutor, blurChanged)
             updateBadge()
+            refreshPopup()
         } catch (_: RuntimeException) {
             hide()
             onFailure()
@@ -217,6 +225,7 @@ internal class PetWindow(
         if (!attached || suspended) return
         suspended = true
         root.visibility = View.INVISIBLE
+        popup.hide()
         resetInteraction()
         updateBadge()
         relayout()
@@ -234,6 +243,7 @@ internal class PetWindow(
     }
 
     fun hide() {
+        popup.hide()
         resetInteraction()
         suspended = false
         if (!attached) return
@@ -246,15 +256,39 @@ internal class PetWindow(
         val changed = snap.clock != snapshot.clock || snap.charging != snapshot.charging
         val completed = snap.clock?.done(snap.now) != true && snapshot.clock?.done(snapshot.now) == true
         snap = snapshot
-        if (changed || completed) pet.reaction = when {
-            snap.charging -> PetEye.ENERGY
-            snap.clock?.done(snap.now) == true -> PetEye.HAPPY
-            else -> null
-        }
+        if (changed || completed) updateReaction()
         if (!attached) return
         updateBadge()
         if (expanded && changed) populatePanel()
         updateReadouts()
+    }
+
+    fun preview(value: PetAlert?) {
+        alert = value
+        updateReaction()
+        refreshPopup()
+    }
+
+    private fun updateReaction() {
+        pet.reaction = when {
+            alert != null -> PetEye.SURPRISE
+            snap.charging -> PetEye.ENERGY
+            snap.clock?.done(snap.now) == true -> PetEye.HAPPY
+            else -> null
+        }
+    }
+
+    private fun refreshPopup() {
+        val value = alert
+        if (value == null || !attached || suspended || edit || expanded ||
+            panel.visibility == View.VISIBLE || root.visibility != View.VISIBLE) {
+            popup.hide()
+            return
+        }
+        val g = geometry()
+        popup.show(value, ScreenBox(g.left, g.top, g.right, g.bottom),
+            ScreenBox(shownPoint.x, shownPoint.y, shownPoint.x + g.petW, shownPoint.y + g.petH),
+            appearance.panel, appearance.reduceMotion)
     }
 
     private fun updateBadge() {
@@ -320,6 +354,7 @@ internal class PetWindow(
 
     private fun singleTap() {
         pet.tapReaction()
+        alert?.let { PetAlertFeed.dismiss(it.key); return }
         val clock = snap.clock
         when {
             clock?.done(snap.now) == true -> IslandStore.clearClock()
@@ -482,6 +517,7 @@ internal class PetWindow(
             window.x = x; window.y = y; window.width = w; window.height = h
             updateWindow()
         }
+        if (alert != null) refreshPopup()
     }
 
     private fun place(view: View, x: Int, y: Int, w: Int, h: Int) {

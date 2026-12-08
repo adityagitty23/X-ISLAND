@@ -1,0 +1,83 @@
+package com.xisland.app.alerts
+
+internal const val PREVIEW_LIFETIME_MS = 7_000L
+internal const val DUPLICATE_INTERVAL_MS = 1_500L
+
+internal data class AlertPreferences(
+    val enabled: Boolean = false,
+    val showContent: Boolean = false,
+    val packages: Set<String> = emptySet()
+)
+internal data class IncomingAlert(
+    val packageName: String,
+    val ownPackage: Boolean = false,
+    val anotherProfile: Boolean = false,
+    val systemSummary: Boolean = false,
+    val ongoing: Boolean = false,
+    val secret: Boolean = false,
+    val deferredCategory: Boolean = false,
+    val interceptedByDnd: Boolean = false
+)
+internal fun canMirror(
+    preferences: AlertPreferences, incoming: IncomingAlert, overlayRunning: Boolean, unlocked: Boolean
+): Boolean = preferences.enabled && overlayRunning && unlocked &&
+    incoming.packageName in preferences.packages &&
+    !incoming.ownPackage && !incoming.anotherProfile && !incoming.systemSummary &&
+    !incoming.ongoing && !incoming.secret && !incoming.deferredCategory && !incoming.interceptedByDnd
+
+internal data class PetAlert(
+    val key: String,
+    val packageName: String,
+    val appLabel: String,
+    val title: String? = null,
+    val content: String? = null,
+    val postedAt: Long
+) {
+    val expiresAt: Long get() = postedAt + PREVIEW_LIFETIME_MS
+    fun samePresentation(other: PetAlert): Boolean =
+        key == other.key && title == other.title && content == other.content
+}
+
+internal fun isDuplicate(previous: PetAlert?, next: PetAlert) =
+    previous?.samePresentation(next) == true &&
+        next.postedAt - previous.postedAt in 0 until DUPLICATE_INTERVAL_MS
+
+internal fun previewText(value: CharSequence?, maxCodePoints: Int): String? {
+    if (value.isNullOrEmpty() || maxCodePoints < 1) return null
+    val out = StringBuilder()
+    var i = 0
+    var count = 0
+    // Sample at most 2 Ki UTF-16 units; never retain a notification-sized object.
+    val limit = minOf(value.length, 2048)
+    while (i < limit && count < maxCodePoints) {
+        val cp = Character.codePointAt(value, i)
+        i += Character.charCount(cp)
+        val invisibleDirection = cp in 0x202A..0x202E || cp in 0x2066..0x2069 ||
+            cp == 0x200E || cp == 0x200F || cp == 0x061C
+        if (invisibleDirection) continue
+        if (Character.isWhitespace(cp) || Character.isISOControl(cp)) {
+            if (out.isNotEmpty() && out.last() != ' ') { out.append(' '); count++ }
+        } else if (cp !in 0xD800..0xDFFF) {
+            out.appendCodePoint(cp)
+            count++
+        }
+    }
+    return out.toString().trim().takeIf { it.isNotEmpty() }
+}
+
+internal data class ScreenBox(val left: Int, val top: Int, val right: Int, val bottom: Int)
+internal data class PopupPlacement(val x: Int, val y: Int, val width: Int, val height: Int)
+
+internal fun positionPopup(screen: ScreenBox, pet: ScreenBox, desiredWidth: Int, height: Int, gap: Int): PopupPlacement? {
+    val width = minOf(desiredWidth, screen.right - screen.left)
+    if (width <= 0 || height <= 0) return null
+    val below = pet.bottom + gap
+    val above = pet.top - gap - height
+    val y = when {
+        below + height <= screen.bottom && below >= screen.top -> below
+        above >= screen.top && above + height <= screen.bottom -> above
+        else -> return null
+    }
+    val x = ((pet.left + pet.right - width) / 2).coerceIn(screen.left, screen.right - width)
+    return PopupPlacement(x, y, width, height)
+}

@@ -19,6 +19,8 @@ import androidx.core.content.ContextCompat
 import com.xisland.app.MainActivity
 import com.xisland.app.R
 import com.xisland.app.core.*
+import com.xisland.app.alerts.PetAlertFeed
+import com.xisland.app.alerts.PetAlertSettings
 import com.xisland.app.pet.PetSettings
 import com.xisland.app.pet.PetWindow
 import kotlinx.coroutines.*
@@ -85,6 +87,7 @@ class IslandService : Service() {
         super.onCreate()
         IslandStore.load(applicationContext)
         PetSettings.load(applicationContext)
+        PetAlertSettings.load(applicationContext)
         overlay = PetWindow(this, ::runControl, ::overlayFailed)
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel("island_active", "Pet status", NotificationManager.IMPORTANCE_LOW))
@@ -145,6 +148,7 @@ class IslandService : Service() {
         displayRegistered = true
         IslandStore.setOverlay(true)
         job = scope.launch {
+            launch { PetAlertFeed.current.collect { overlay.preview(it) } }
             launch { PetSettings.appearance.collect { overlay.appearance = it; applyVisibility(); repaint() } }
             launch {
                 IslandStore.clock.collectLatest { clock ->
@@ -180,6 +184,7 @@ class IslandService : Service() {
     private fun screenSleeping() {
         wakeRetryUntil = 0L
         handler.removeCallbacks(wakeRetry)
+        PetAlertFeed.clear()
         overlay.suspendForLock()
     }
 
@@ -292,6 +297,8 @@ class IslandService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        PetAlertFeed.clear()
+        PetAlertFeed.resetDismissal()
         handler.removeCallbacks(wakeRetry)
         if (displayRegistered) displayManager.unregisterDisplayListener(displayListener)
         if (receiverRegistered) unregisterReceiver(eventReceiver)

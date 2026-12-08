@@ -17,3 +17,11 @@
 Aditya reproduced the missing pet after screen-off and wake on Nothing Phone (2). Changed wake handling to keep the window safely suspended during lock, watch the display and recheck while unlock settles. Added recovery after Android restarts the enabled service, plus a separate optional setting to restore after a full phone restart.
 
 Assemble, lint and 20 unit tests passed, including five new recovery tests. Verified the APK, 16 KB ZIP alignment, package/version and the matching alpha01 signer for an in-place update. Physical confirmation of lock/unlock and optional reboot restore is pending. Notification mirroring is still not implemented in this build.
+
+## Alpha03 pet notification popups
+
+Implemented opt-in notification mirroring for selected launcher apps, a short secure popup, default app-name-only display, opt-in temporary text, and local dismissal that leaves the source notification intact. No background data transfer, notification history, native-popup suppression or WhatsApp reply sending in this APK.
+
+Assemble, lint and 25 unit tests passed, including five new tests for opt-in, filtering, preview text, duplicate timing and placement. Verified Android 16 target, package/version, the listener binding permission, no Internet permission, 16 KB ZIP alignment and the same signing certificate as alpha02. Nothing Phone (2) tests remain pending, including whether the OS permits listener access for the install method.
+
+Next separate milestone: supported reply actions surfaced by WhatsApp through Android RemoteInput, with an explicit-send UI and no action on expired or removed source notifications. Verify that the action exists on-device before marking WhatsApp replies fully supported. See Android's [RemoteInput API](https://developer.android.com/reference/android/app/RemoteInput) and [notification action API](https://developer.android.com/reference/android/app/Notification.Action.html).

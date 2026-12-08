@@ -16,9 +16,13 @@ Touch/long press/swipe → PetWindow → window state / clock event / Android co
 
 - The service keeps a separate private flag for a user-started pet. A sticky restart rechecks it and overlay access; the in-app Stop button and notification Stop action clear it. A non-exported boot receiver can restore only after normal boot and only with the separate opt-in enabled. No retry or battery exemption is requested if boot launch is blocked.
 
+## Notification foundation
+
+`PetNotificationListener` is enabled only through Android's Notification access settings. `PetAlertSettings` keeps authorization, app selection and the optional text-preview choice separate from appearance. Only newly posted events from selected apps in the current user profile are eligible while the overlay is running and unlocked. Content extraction happens after eligibility and only when explicitly enabled. The feed contains one short-lived in-memory presentation and never fetches notification history, calls cancellation APIs, or stores raw notifications. A compact, secure, non-modal popup window renders native text adjacent to the pet and respects the safe area. Screen-off, expiry, removal, dismissal and permission disconnect clear its state. No content capture, DND modification, network transport or RemoteInput yet.
+
 ## Staged interfaces
 
-1. Event adapters report real data and supported actions; adapters for notification, playback, calls, transport, provider and device state remain isolated by permission and platform.
+1. Event adapters report real data and supported actions; the notification adapter and future playback, call, transport, provider and device adapters stay isolated by permission and platform.
 2. A reducer maintains independent activity actors and calculates priority/lifecycle, expiry and hide/reveal state without altering original notifications. Use monotonic time for elapsed activities and wall-clock time only where required by calendar/provider.
 3. Theme resolution combines profile, app/activity scope and component overrides. Resolve content style separately from geometry.
 4. Motion plans contain registry ID, keyframes, trigger, duration, delay, target track and reduced-motion behavior. Interruption springs preserve visible state; tracks include body, eyes, mouth, badge, card and background. Validate untrusted PNG and imported preset data before reading/drawing.

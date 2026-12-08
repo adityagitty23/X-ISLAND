@@ -4,7 +4,7 @@ All 178 approved activity/transition names and preview behaviors were recovered 
 
 ## Notifications (12)
 
-- `notifications-01` **Speech Bubble** • Pending — Classic message bubble.
+- `notifications-01` **Speech Bubble** • Implemented; device verification pending — Classic message bubble.
 - `notifications-02` **Surprised Pop** • Pending — Pet bounces on arrival.
 - `notifications-03` **Liquid Expansion** • Pending — Organic fluid growth.
 - `notifications-04` **Edge Peek** • Pending — Pet appears from screen edge.

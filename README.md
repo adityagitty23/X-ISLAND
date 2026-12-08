@@ -8,6 +8,7 @@ A native, root-free floating Android companion for Nothing Phone (2) on Android 
 - Nine base theme palettes; mix body, eye, panel and tile themes independently. Optional custom outline and soft back shadow.
 - Hold for Mini Quick Settings or the current activity. Triple tap to unlock dragging; tap outside to save. Set a double-tap shortcut in Pet Studio.
 - Local timer and stopwatch, charging/battery status, and controls that open Android panels or toggle the actual flashlight with consent.
+- Optional animated app notification popups. Grant Notification access in Pet Studio, choose apps, then turn on **Show pet popups**. The original stays in the shade, with no change to Android heads-up behavior.
 - The pet is hidden while locked and is restored after unlock. Whole-phone restart restoration is a separate opt-in toggle. Confirm both on-device.
 - Portrait/landscape geometry and independently saved positions; system blur behind the expanded panel when Android exposes it, with a dim fallback.
 

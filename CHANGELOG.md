@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0-pet-alpha03
+
+- Show an animated pet popup for new notifications from apps explicitly selected in Pet Studio.
+- Keep original Android notifications untouched. Popups expire, can be dismissed locally, and do not appear when the pet is locked or stopped.
+- Default to app-name-only popups; optional short message text is processed on-device and is never saved.
+- Add opt-in notification access, a launcher-app picker, permission/revocation handling, and behind-the-scenes filtering of summaries, ongoing, secret and work-profile notifications.
+- This milestone does not suppress Android heads-up notifications or send replies.
+
 ## 0.2.0-pet-alpha02
 
 - Restore the floating pet after normal screen wake and unlock without recreating the overlay window.

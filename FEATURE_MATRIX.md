@@ -14,13 +14,13 @@
 | Expansion, blur and motion | Partial / restricted | Interruptible spring panel and cross-window blur with dim fallback implemented; no claim of all 18 expansion presets or 120 Hz hardware validation. Cannot blur status bar icons from application overlay |
 | Mini Quick Settings | Partial | Internet, Bluetooth, Display and Volume open Android controls. Flashlight uses CameraManager after grant. Settings/timer/stopwatch real; advanced tiles, live sliders, layouts and original custom icon set pending |
 | Timer/stopwatch/charging | Partial | Foreground local single clock, start/pause/resume/clear, timer completion notification if allowed, actual battery/charging status; laps, multi-timer, exact wake alerts and full charging modes pending |
-| Notification popups | Pending / restricted | Listener, pet banner and allowed reveal pending; X-ISLAND must never dismiss the shade item to replace a popup. User's per-app/channel controls are a supported path where available |
+| Notification popups | Partial; device retest pending | Opt-in listener, selected apps, app-only/optional text, one animated short-lived popup, no cancellation. Native heads-up suppression and temporary reveal during video remain pending or Android-restricted. |
 | WhatsApp reply | Pending / conditional | Requires explicit user send and real app-supplied free-form RemoteInput; Android redaction still applies |
 | Video/gaming and selected apps | Pending / restricted | Only hide when locally verified by a supported signal; no blanket video detection claim |
 | Music, calls, Bluetooth and earbuds | Pending / restricted | Capability-driven media/call/device events; no simulated data or unauthorized controls |
 | Navigation, downloads/uploads and screen recording indicators | Pending / restricted | Derive only from supported activity sources; use indeterminate progress when real percentage unavailable |
 | Multi-activity, smart live activities | Pending | Priority queue; sports, weather, travel, deliveries, calendar, fitness and device monitors need separate sources and tests |
-| Animation registry | Recorded, runtime pending | 178 approved names, none marked fully implemented; base character motions are separate |
+| Animation registry | Partial | 178 approved names; Speech Bubble has a first native implementation pending device confirmation. The other 177 remain pending. |
 | Remaining studios | Pending | Animation, Blur, Position, Quick Settings, Notification, Live Activity, Music, Charging, Sticker, Privacy and Performance, and deeper implementations within existing character settings |
 | PNG, wallpaper sync, rings and Glyph | Pending / conditional | Use photo picker, local decode, platform wallpaper colour where exposed; Glyph depends on supported Nothing APIs and device |
 | Release signing / validation | Pending | A debug APK is not a production release |

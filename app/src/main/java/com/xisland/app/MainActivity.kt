@@ -16,6 +16,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.xisland.app.core.IslandStore
+import com.xisland.app.alerts.PetAlertFeed
+import com.xisland.app.alerts.PetAlertSettings
+import com.xisland.app.alerts.hasNotificationAccess
 import com.xisland.app.overlay.IslandService
 import com.xisland.app.overlay.PetRunPreference
 import com.xisland.app.overlay.START_PET
@@ -24,6 +27,7 @@ import com.xisland.app.pet.PetSettings
 
 class MainActivity : ComponentActivity() {
     private var overlayAllowed by mutableStateOf(false)
+    private var notificationAccess by mutableStateOf(false)
 
     private val notificationRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         startOverlay()
@@ -51,10 +55,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         IslandStore.load(applicationContext)
         PetSettings.load(applicationContext)
+        PetAlertSettings.load(applicationContext)
         handleTorchIntent(intent)
         setContent {
             PetDashboard(
                 overlayAllowed = overlayAllowed,
+                notificationAccess = notificationAccess,
+                openNotificationAccess = ::openNotificationAccess,
                 setOverlay = { enabled ->
                     when {
                         !enabled -> {
@@ -78,6 +85,16 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         overlayAllowed = Settings.canDrawOverlays(this)
+        notificationAccess = hasNotificationAccess(this)
+        if (!notificationAccess) PetAlertFeed.clear()
+    }
+
+    private fun openNotificationAccess() {
+        try {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        } catch (_: RuntimeException) {
+            Toast.makeText(this, "Open Settings and look for Notification access.", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun openOverlaySettings() {

@@ -34,3 +34,13 @@ Collect the Nothing OS version and which step failed if reporting a bug. If usef
 4. Repeat with the pet panel expanded before locking. It should return collapsed, with no stale blur or touch-blocking panel.
 5. Optional: switch on **Restore after phone restart**, leave the pet running, restart the phone and unlock. It should return. Stop the pet via its notification, restart and confirm it stays off. Repeat with restore disabled and confirm no auto-start.
 6. If it fails after a regular screen lock, check whether the **Stop pet** notification is still present after unlock; tell us which step failed. The status distinguishes window visibility from service restart.
+
+
+## Alpha03 notifications
+
+1. Install over alpha02 and start the floating pet. Under **Pet notifications**, grant Notification access through Android Settings and return to the app.
+2. Select a test app in **Choose apps**, save, and enable **Show pet popups**. Receive a new ordinary notification from that app while unlocked. A short popup should name the app beside the pet; the original should still be in the notification shade. It is normal for an Android heads-up to appear as well.
+3. Close the pet popup with × (or tap the pet). The original should remain in the shade. Receive another alert; the pet popup should expire without removing the original.
+4. Enable **Show message text while unlocked** and receive a non-sensitive test message. Verify the short preview; disable the switch and verify the next popup contains no message text.
+5. Verify excluded app, grouping, lock screen, disabled/revoked access, and stopped pet produce no popup or history replay. Retest a normal screen lock and unlock from alpha02. 
+6. If Android denies access, report the exact message; the pet continues to work without notification access. No permission restriction is bypassed.
