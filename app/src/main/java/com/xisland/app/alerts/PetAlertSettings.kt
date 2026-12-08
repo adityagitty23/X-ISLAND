@@ -21,6 +21,7 @@ internal object PetAlertSettings {
     fun save(context: Context, next: AlertPreferences) {
         // Drop the current preview immediately when privacy settings or the allowlist change.
         PetAlertFeed.clear()
+        SelectedAlertReport.clear()
         state.value = next
         prefs(context).edit().putBoolean("enabled", next.enabled).putBoolean("show_content", next.showContent)
             .putStringSet("packages", next.packages.toSet()).apply()

@@ -16,12 +16,13 @@ internal object PetAlertFeed {
     private var dismissedUntil = 0L
     private val forgetDismissal = Runnable { resetDismissal() }
 
-    fun post(alert: PetAlert) {
-        if (alert.key == dismissedKey && alert.postedAt < dismissedUntil) return
-        if (isDuplicate(state.value, alert)) return
+    fun post(alert: PetAlert): Boolean {
+        if (alert.key == dismissedKey && alert.postedAt < dismissedUntil) return false
+        if (isDuplicate(state.value, alert)) return false
         handler.removeCallbacks(expires)
         state.value = alert
         handler.postAtTime(expires, alert.expiresAt)
+        return true
     }
 
     fun dismiss(key: String) {

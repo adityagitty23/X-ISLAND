@@ -18,12 +18,24 @@ internal data class IncomingAlert(
     val deferredCategory: Boolean = false,
     val interceptedByDnd: Boolean = false
 )
+internal enum class PopupRoute { NONE, PROFILE, PRIVATE, DEFERRED, ANDROID_BLOCKED, IMMEDIATE, GROUP_FALLBACK }
+
+internal fun popupRoute(
+    preferences: AlertPreferences, incoming: IncomingAlert, overlayRunning: Boolean, unlocked: Boolean
+): PopupRoute = when {
+    !preferences.enabled || !overlayRunning || !unlocked || incoming.ownPackage ||
+        incoming.packageName !in preferences.packages -> PopupRoute.NONE
+    incoming.anotherProfile -> PopupRoute.PROFILE
+    incoming.secret -> PopupRoute.PRIVATE
+    incoming.ongoing || incoming.deferredCategory -> PopupRoute.DEFERRED
+    incoming.interceptedByDnd -> PopupRoute.ANDROID_BLOCKED
+    incoming.systemSummary -> PopupRoute.GROUP_FALLBACK
+    else -> PopupRoute.IMMEDIATE
+}
+
 internal fun canMirror(
     preferences: AlertPreferences, incoming: IncomingAlert, overlayRunning: Boolean, unlocked: Boolean
-): Boolean = preferences.enabled && overlayRunning && unlocked &&
-    incoming.packageName in preferences.packages &&
-    !incoming.ownPackage && !incoming.anotherProfile && !incoming.systemSummary &&
-    !incoming.ongoing && !incoming.secret && !incoming.deferredCategory && !incoming.interceptedByDnd
+) = popupRoute(preferences, incoming, overlayRunning, unlocked) == PopupRoute.IMMEDIATE
 
 internal data class PetAlert(
     val key: String,

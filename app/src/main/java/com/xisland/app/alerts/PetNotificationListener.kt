@@ -6,6 +6,8 @@ import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
@@ -15,6 +17,9 @@ import com.xisland.app.core.IslandStore
 
 class PetNotificationListener : NotificationListenerService() {
     private var connected = false
+    private val main = Handler(Looper.getMainLooper())
+    private val groups = GroupPopupBuffer()
+    private val deliverGrouped = Runnable { flushGrouped() }
     private val keyguard by lazy { getSystemService(KeyguardManager::class.java) }
     private val power by lazy { getSystemService(PowerManager::class.java) }
     private val deferred = setOf(Notification.CATEGORY_PROGRESS, Notification.CATEGORY_TRANSPORT,
@@ -26,15 +31,51 @@ class PetNotificationListener : NotificationListenerService() {
         PetAlertSettings.load(applicationContext)
     }
 
-    override fun onListenerDisconnected() {
+    override fun onListenerDisconnected() { resetDelivery() }
+
+    override fun onDestroy() {
+        resetDelivery()
+        super.onDestroy()
+    }
+
+    private fun resetDelivery() {
         connected = false
         AlertDiagnostics.listenerConnected(false)
+        main.removeCallbacks(deliverGrouped)
+        groups.clear()
+        SelectedAlertReport.clear()
         PetAlertFeed.clear()
         PetAlertFeed.resetDismissal()
     }
 
+    private fun canShowNow() = connected && IslandStore.overlay.value && power.isInteractive && !keyguard.isKeyguardLocked
+
+    private fun scheduleGrouped() {
+        main.removeCallbacks(deliverGrouped)
+        groups.nextDue()?.let { main.postAtTime(deliverGrouped, it) }
+    }
+
+    private fun flushGrouped() {
+        val now = SystemClock.uptimeMillis()
+        val due = groups.drain(now)
+        if (canShowNow()) {
+            val prefs = PetAlertSettings.preferences.value
+            for (alert in due) {
+                if (prefs.enabled && alert.packageName in prefs.packages) emit(alert.copy(postedAt = now))
+            }
+        } else groups.clear()
+        scheduleGrouped()
+    }
+
+    private fun emit(alert: PetAlert) {
+        SelectedAlertReport.set(alert.packageName, alert.appLabel, alert.postedAt, ReportStage.QUEUED)
+        if (!PetAlertFeed.post(alert)) {
+            SelectedAlertReport.set(alert.packageName, alert.appLabel, alert.postedAt, ReportStage.DUPLICATE)
+        }
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap) {
-        if (!connected || !IslandStore.overlay.value || !power.isInteractive || keyguard.isKeyguardLocked) return
+        if (!canShowNow()) return
         val prefs = PetAlertSettings.preferences.value
         val pkg = sbn.packageName
         if (!prefs.enabled) return
@@ -57,21 +98,41 @@ class PetNotificationListener : NotificationListenerService() {
             secret = n.visibility == Notification.VISIBILITY_SECRET,
             deferredCategory = n.category in deferred, interceptedByDnd = interrupted
         )
-        if (!canMirror(prefs, candidate, overlayRunning = true, unlocked = true)) return
-        val appName = runCatching {
+        val route = popupRoute(prefs, candidate, overlayRunning = true, unlocked = true)
+        if (route == PopupRoute.NONE) return
+        val label = previewText(runCatching {
             val info = packageManager.getApplicationInfo(pkg, PackageManager.ApplicationInfoFlags.of(0))
             packageManager.getApplicationLabel(info)
-        }.getOrDefault(pkg)
-        val (title, body) = if (prefs.showContent) runCatching {
-            previewText(n.extras?.getCharSequence(Notification.EXTRA_TITLE), 65) to
-                previewText(n.extras?.getCharSequence(Notification.EXTRA_TEXT), 140)
-        }.getOrDefault(null to null) else null to null
-        PetAlertFeed.post(PetAlert(sbn.key, pkg, previewText(appName, 44) ?: "App notification",
-            title, body?.takeUnless { it == title }, SystemClock.uptimeMillis()))
+        }.getOrDefault(pkg), 44) ?: "App notification"
+        val now = SystemClock.uptimeMillis()
+        val group = if (sbn.isGroup || candidate.systemSummary) PopupGroup(pkg, sbn.groupKey.orEmpty()) else null
+        when (route) {
+            PopupRoute.GROUP_FALLBACK -> {
+                val accepted = groups.offerSummary(checkNotNull(group), PetAlert(sbn.key, pkg, label, postedAt = now), now)
+                SelectedAlertReport.set(pkg, label, now, if (accepted) ReportStage.GROUP_WAIT else ReportStage.GROUP_CHILD_AVAILABLE)
+                scheduleGrouped()
+            }
+            PopupRoute.IMMEDIATE -> {
+                if (group != null) { groups.noteChild(group, now); scheduleGrouped() }
+                val (title, body) = if (prefs.showContent) runCatching {
+                    previewText(n.extras?.getCharSequence(Notification.EXTRA_TITLE), 65) to
+                        previewText(n.extras?.getCharSequence(Notification.EXTRA_TEXT), 140)
+                }.getOrDefault(null to null) else null to null
+                emit(PetAlert(sbn.key, pkg, label, title, body?.takeUnless { it == title }, now))
+            }
+            PopupRoute.PROFILE -> SelectedAlertReport.set(pkg, label, now, ReportStage.PROFILE)
+            PopupRoute.PRIVATE -> SelectedAlertReport.set(pkg, label, now, ReportStage.PRIVATE)
+            PopupRoute.DEFERRED -> SelectedAlertReport.set(pkg, label, now, ReportStage.DEFERRED)
+            PopupRoute.ANDROID_BLOCKED -> SelectedAlertReport.set(pkg, label, now, ReportStage.ANDROID_BLOCKED)
+            PopupRoute.NONE -> Unit
+        }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
-        if (connected) PetAlertFeed.removed(sbn.key)
+        if (!connected) return
+        groups.remove(sbn.key)
+        scheduleGrouped()
+        PetAlertFeed.removed(sbn.key)
     }
 }
 

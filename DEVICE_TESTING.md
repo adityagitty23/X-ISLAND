@@ -71,3 +71,13 @@ The visual acceptance gates for future device builds are listed in [VISUAL_ENGIN
 3. With the pet idle, then while Quick Settings is open, receive a new alert from the selected app. It should appear beside the pet if a clear region exists. The Android original remains in the shade in every case.
 4. If Android also pops up above the status area, open **Android popup settings**, choose the source app, and open the relevant notification category. If a separate **Pop on screen** switch exists, disable only that switch. Do not turn off the app or category or use DND just to remove the duplicate.
 5. If access is granted but the listener is disconnected, try **Reconnect notification listener**. Record the exact setup/test status if it fails. Some Android install methods restrict notification access; X-ISLAND does not bypass those restrictions.
+
+
+## Alpha07 selected-app notifications
+
+Aditya confirmed the alpha06 quiet test displayed a bubble on his Nothing Phone (2). That verifies the test path, not that every third-party app delivers eligible listener events.
+
+1. In alpha07 with the floating pet running, choose WhatsApp and one other app in **Pet notifications → Choose apps** and enable **Show pet popups**. Receive fresh ordinary alerts from each while the apps are in the background and the phone is unlocked.
+2. Receive multiple messages so Android groups them. If an individual event arrives, it should take precedence. If Android exposes only the group summary, expect a generic app-name popup rather than message text.
+3. Check the original stays in Android's shade and that an unselected app does not appear through the pet. Android's separate heads-up behavior is unchanged.
+4. If an expected popup does not appear, look at **Last selected app**. The status differentiates no selected-app event from a profile/privacy filter, deferred ongoing event, duplicate, or a popup that couldn't open on the current screen.

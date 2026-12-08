@@ -10,7 +10,7 @@ A native, root-free floating Android companion for Nothing Phone (2) on Android 
 - Hold for Mini Quick Settings or the current activity. Triple tap to unlock dragging; tap outside to save. Set a double-tap shortcut in Pet Studio.
 - Eight original Quick Panel icons for the existing controls. **Quick Panel labels** toggles captions without removing accessible action names.
 - Local timer and stopwatch, charging/battery status, and controls that open Android panels or toggle the actual flashlight with consent.
-- Optional animated app notification popups. Grant Notification access in Pet Studio, choose apps, then turn on **Show pet popups**. The original stays in the shade. Use **Send quiet test notification** to check listener delivery and **Android popup settings** to reach each chosen app’s Android controls. X-ISLAND does not disable heads-up popups automatically.
+- Optional animated app notification popups for every selected app, including an app-name-only fallback for grouped alerts. Grant Notification access in Pet Studio, choose apps, then turn on **Show pet popups**. The original stays in the shade. Use **Send quiet test notification** to check listener delivery and **Android popup settings** to reach each chosen app’s Android controls. X-ISLAND does not disable heads-up popups automatically.
 - The pet is hidden while locked and is restored after unlock. Whole-phone restart restoration is a separate opt-in toggle. Confirm both on-device.
 - Portrait/landscape geometry and independently saved positions; system blur behind the expanded panel when Android exposes it, with a dim fallback.
 

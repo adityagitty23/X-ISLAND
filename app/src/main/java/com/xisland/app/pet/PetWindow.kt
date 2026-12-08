@@ -31,6 +31,7 @@ import com.xisland.app.alerts.PetAlert
 import com.xisland.app.alerts.PetAlertFeed
 import com.xisland.app.alerts.PetPopupWindow
 import com.xisland.app.alerts.ScreenBox
+import com.xisland.app.alerts.SelectedAlertReport
 import com.xisland.app.core.ClockKind
 import com.xisland.app.core.IslandStore
 import com.xisland.app.core.clockLabel
@@ -290,6 +291,7 @@ internal class PetWindow(
             ScreenBox(shownPoint.x, shownPoint.y, shownPoint.x + g.petW, shownPoint.y + g.petH),
             appearance.panel, appearance.reduceMotion, panelBox)
         if (showing) AlertDiagnostics.popupAdded(value.testTag)
+        SelectedAlertReport.popupResult(value, showing)
     }
 
     private fun updateBadge() {

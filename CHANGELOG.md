@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-pet-alpha07
+
+- Add group fallback for all selected apps, not just WhatsApp. Wait briefly for an individual alert, then use a generic app-name popup if only the group summary arrived.
+- Prefer the individual alert when both arrive, and drop removed summaries. No notification text is read from a grouped summary.
+- Show the last selected-app event outcome in Pet Studio without recording notification bodies, senders or history.
+- The alpha06 quiet test was seen on the Nothing Phone (2). Actual WhatsApp/other app group delivery still needs device verification. Native Android alerts and the shade are untouched.
+
 ## 0.2.0-pet-alpha06
 
 - Show whether Android access is granted, the listener is connected, the pet is running, and chosen apps are ready.

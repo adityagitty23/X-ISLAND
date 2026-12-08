@@ -55,6 +55,7 @@ internal fun NotificationStudio(access: Boolean, openAccess: () -> Unit, sendTes
     val connected by AlertDiagnostics.connected.collectAsStateWithLifecycle()
     val running by IslandStore.overlay.collectAsStateWithLifecycle()
     val test by AlertDiagnostics.test.collectAsStateWithLifecycle()
+    val lastSelected by SelectedAlertReport.latest.collectAsStateWithLifecycle()
     val setup = popupSetup(access, connected, running, prefs.enabled, prefs.packages.isNotEmpty())
     var picking by remember { mutableStateOf(false) }
     var androidSettings by remember { mutableStateOf(false) }
@@ -100,6 +101,19 @@ internal fun NotificationStudio(access: Boolean, openAccess: () -> Unit, sendTes
         PopupTestStep.NO_WINDOW -> "The test arrived, but the pet couldn’t open a popup in the available space."
         PopupTestStep.POST_BLOCKED -> "Android blocked the test notification. Check X-ISLAND’s notification permission."
     })
+    val recent = lastSelected?.takeIf { prefs.enabled && it.pkg in prefs.packages }
+    if (recent != null) Text("Last selected app: ${recent.appName} · " + when (recent.stage) {
+        ReportStage.GROUP_WAIT -> "Waiting briefly for the individual alert."
+        ReportStage.GROUP_CHILD_AVAILABLE -> "Group summary folded into an individual alert."
+        ReportStage.QUEUED -> "Android delivered the alert; preparing the pet popup."
+        ReportStage.OPENED -> "Pet popup opened."
+        ReportStage.UNAVAILABLE -> "Alert arrived, but a popup could not open on this screen."
+        ReportStage.PROFILE -> "Notification came from a different Android profile."
+        ReportStage.PRIVATE -> "Source app marked this notification secret."
+        ReportStage.DEFERRED -> "Ongoing, call, alarm, or progress notification; not shown as a regular popup."
+        ReportStage.ANDROID_BLOCKED -> "Android’s notification filter blocked this alert."
+        ReportStage.DUPLICATE -> "Duplicate update; no new popup."
+    }) else if (setup == PopupSetup.READY) Text("Waiting for a new alert from a selected app.")
     OutlinedButton(onClick = { androidSettings = true }, enabled = prefs.packages.isNotEmpty(),
         modifier = Modifier.fillMaxWidth()) { Text("Android popup settings") }
     Text("To hide an Android popup, open its category and turn off Pop on screen if available. Keep the category enabled to keep the shade notification.")

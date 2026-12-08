@@ -47,3 +47,9 @@ Assemble, Android lint, and 36 unit tests passed. The APK version, matching sign
 Added distinct setup states and safe listener reconnection, a real local quiet test notification, and bounded popup placement that can work near an open panel. Added a shortcut to the selected app's Android notification settings. X-ISLAND does not disable Android's own heads-up popups, alter DND, or remove original notifications. The root cause of missing pet popups on the target device remains unverified pending the real self-test on the phone.
 
 Assemble, Android lint and 41 unit tests passed. Verified the APK version, signer continuity and 16 KB alignment. On-device notification delivery, placement and OS category settings are not yet verified.
+
+## Alpha07 selected-app and grouped notification delivery
+
+Aditya saw the alpha06 quiet test on his Nothing Phone (2), so the device can receive and show the app's own test. Real WhatsApp alerts were still reported missing, and the behavior should apply to all selected apps. Added an app-name-only fallback for summaries for every selected app, preference for individual events, and one temporary last-app outcome for troubleshooting. No source notifications are changed. Confirmation of the exact cause and any real third-party alerts showing on Nothing Phone (2) remains pending.
+
+Assemble, Android lint, and 47 unit tests passed. Version, signer continuity and 16 KB alignment were verified.
