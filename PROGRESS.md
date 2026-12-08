@@ -25,3 +25,9 @@ Implemented opt-in notification mirroring for selected launcher apps, a short se
 Assemble, lint and 25 unit tests passed, including five new tests for opt-in, filtering, preview text, duplicate timing and placement. Verified Android 16 target, package/version, the listener binding permission, no Internet permission, 16 KB ZIP alignment and the same signing certificate as alpha02. Nothing Phone (2) tests remain pending, including whether the OS permits listener access for the install method.
 
 Next separate milestone: supported reply actions surfaced by WhatsApp through Android RemoteInput, with an explicit-send UI and no action on expired or removed source notifications. Verify that the action exists on-device before marking WhatsApp replies fully supported. See Android's [RemoteInput API](https://developer.android.com/reference/android/app/RemoteInput) and [notification action API](https://developer.android.com/reference/android/app/Notification.Action.html).
+
+## Alpha04 auto expressions and theme finishes
+
+Responded to device feedback that idle eyes stayed fixed and themes lacked their own materials. Added Auto idle eyes while retaining the manual selector, smooth idle changes, motion preferences, and supported real event reactions. Shipped first-pass procedural body and panel materials across nine themes, independent tile material, and safer contrast when mixing eye and body palettes. Notifications behave like alpha03; in-pet WhatsApp replies and deeper customization are still pending.
+
+Assemble, lint and 32 unit tests passed. The seven new tests cover idle/override behavior, transition boundaries, a settings migration, finish selection, and all 81 base body/eye palette pairs. The APK package/version, signer continuity and 16 KB ZIP alignment were verified. On-device visual review and performance verification are pending.

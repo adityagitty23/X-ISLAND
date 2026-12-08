@@ -28,7 +28,8 @@ internal object PetSettings {
             blurBehind = p.getBoolean("blur", true),
             reduceMotion = p.getBoolean("reduce", false),
             shortcut = get<PetShortcut>(p.getString("shortcut", null)) ?: PetShortcut.SETTINGS,
-            restoreAfterRestart = p.getBoolean("restoreAfterRestart", false)
+            restoreAfterRestart = p.getBoolean("restoreAfterRestart", false),
+            autoExpressions = p.getBoolean("autoExpressions", autoEyesMigration(p.getString("expression", null)))
         )
         initialized = true
     }
@@ -43,6 +44,7 @@ internal object PetSettings {
             .putInt("size", value.sizeDp).putBoolean("backShadow", value.backShadow)
             .putBoolean("blur", value.blurBehind).putBoolean("reduce", value.reduceMotion)
             .putBoolean("restoreAfterRestart", value.restoreAfterRestart)
+            .putBoolean("autoExpressions", value.autoExpressions)
         if (value.outline == null) editor.remove("outline") else editor.putInt("outline", value.outline)
         editor.apply()
     }

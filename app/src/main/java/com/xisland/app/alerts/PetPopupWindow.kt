@@ -4,7 +4,6 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.PixelFormat
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
 import android.text.TextUtils
 import android.view.Gravity
@@ -14,6 +13,7 @@ import android.view.animation.OvershootInterpolator
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.xisland.app.pet.PetTheme
+import com.xisland.app.pet.PetSurfaceDrawable
 import kotlin.math.roundToInt
 
 /** Independent, tightly sized window; no fullscreen touch layer for a notification. */
@@ -67,11 +67,7 @@ internal class PetPopupWindow(private val context: Context) {
             title.setTextColor(theme.panelInk.toInt())
             body.setTextColor(theme.panelInk.toInt())
             dismiss.setTextColor(theme.panelInk.toInt())
-            root.background = GradientDrawable().apply {
-                cornerRadius = dp(21).toFloat()
-                setColor(theme.panel.toInt())
-                setStroke(dp(1), theme.accent.toInt())
-            }
+            root.background = PetSurfaceDrawable(context, theme, 21, accentEdge = true)
             shown = alert
             appearance = theme
         }

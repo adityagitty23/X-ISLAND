@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0-pet-alpha04
+
+- Add Auto idle expressions, with smooth blink, curiosity, smile, wink and sleepy changes. Preserve previously selected manual eye styles.
+- React to actual alerts, timer completion and charging/battery state; respect reduced motion for the automatic cycle.
+- Add distinct pet, panel, tile and popup treatments: Nothing OS dot matrix, Paper Comic grain, frosted Glassmorphism, Liquid Glass highlight/rim, Hybrid Glass grain, Pastel Jelly sheen, and Anime cel shading. AMOLED and Minimal Mono intentionally remain mostly flat.
+- Protect mixed body/eye palette contrast when the selected eye ink would be too close to the body base color. No claim of device-specific color accuracy or glass refraction.
+- Notification behavior is unchanged; in-pet WhatsApp replies are not included.
+
 ## 0.2.0-pet-alpha03
 
 - Show an animated pet popup for new notifications from apps explicitly selected in Pet Studio.

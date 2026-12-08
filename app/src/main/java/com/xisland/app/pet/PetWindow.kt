@@ -254,9 +254,10 @@ internal class PetWindow(
 
     fun render(snapshot: IslandSnapshot) {
         val changed = snap.clock != snapshot.clock || snap.charging != snapshot.charging
+        val batteryChanged = snap.battery != snapshot.battery
         val completed = snap.clock?.done(snap.now) != true && snapshot.clock?.done(snapshot.now) == true
         snap = snapshot
-        if (changed || completed) updateReaction()
+        if (changed || completed || batteryChanged) updateReaction()
         if (!attached) return
         updateBadge()
         if (expanded && changed) populatePanel()
@@ -270,12 +271,7 @@ internal class PetWindow(
     }
 
     private fun updateReaction() {
-        pet.reaction = when {
-            alert != null -> PetEye.SURPRISE
-            snap.charging -> PetEye.ENERGY
-            snap.clock?.done(snap.now) == true -> PetEye.HAPPY
-            else -> null
-        }
+        pet.reaction = activityEyes(alert != null, snap.charging, snap.battery, snap.clock?.done(snap.now) == true)
     }
 
     private fun refreshPopup() {
@@ -555,7 +551,7 @@ internal class PetWindow(
             minHeight = dp(42); minimumHeight = dp(42)
             setPadding(dp(3), 0, dp(3), 0)
             setTextColor(theme.panelInk.toInt())
-            background = rounded(theme.tile, 14)
+            background = PetSurfaceDrawable(wc, theme, 14, tile = true)
             setOnClickListener { run() }
         }
     }
@@ -577,7 +573,7 @@ internal class PetWindow(
     private fun populatePanel() {
         card.removeAllViews()
         clockLine = null; batteryLine = null; clockToggle = null
-        panel.background = rounded(appearance.panel.panel, 22)
+        panel.background = PetSurfaceDrawable(wc, appearance.panel, 22)
         if (page == 0 && active) {
             val clock = snap.clock
             card.addView(label(if (clock?.kind == ClockKind.TIMER) "Timer" else if (clock != null) "Stopwatch" else "Battery", 17f))

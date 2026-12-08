@@ -16,6 +16,12 @@ Touch/long press/swipe → PetWindow → window state / clock event / Android co
 
 - The service keeps a separate private flag for a user-started pet. A sticky restart rechecks it and overlay access; the in-app Stop button and notification Stop action clear it. A non-exported boot receiver can restore only after normal boot and only with the separate opt-in enabled. No retry or battery exemption is requested if boot launch is blocked.
 
+## Visual materials and idle expressions
+
+The Canvas selects from nine native material finishes. Shared drawable code applies the chosen panel or tile material to each independently themed surface. Grain and dot patterns are small repeatable procedural tiles; sheen and cel shading use native paths/gradients. Supported glass body shaders have distinct rim weighting, with a static gradient fallback. These are local visual effects, not sampling or refracting arbitrary windows behind the app. Eye ink is adjusted against the selected body's base palette only if contrast would otherwise be insufficient.
+
+The idle eye scheduler runs on the existing draw clock, with no new background service. Auto mode blends between short idle eye cues. A manual selection fixes the idle expression; existing tap and real activity reactions still override idle. Reduced Motion disables autonomous cycling and blending without hiding real activity states.
+
 ## Notification foundation
 
 `PetNotificationListener` is enabled only through Android's Notification access settings. `PetAlertSettings` keeps authorization, app selection and the optional text-preview choice separate from appearance. Only newly posted events from selected apps in the current user profile are eligible while the overlay is running and unlocked. Content extraction happens after eligibility and only when explicitly enabled. The feed contains one short-lived in-memory presentation and never fetches notification history, calls cancellation APIs, or stores raw notifications. A compact, secure, non-modal popup window renders native text adjacent to the pet and respects the safe area. Screen-off, expiry, removal, dismissal and permission disconnect clear its state. No content capture, DND modification, network transport or RemoteInput yet.

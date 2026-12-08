@@ -44,3 +44,11 @@ Collect the Nothing OS version and which step failed if reporting a bug. If usef
 4. Enable **Show message text while unlocked** and receive a non-sensitive test message. Verify the short preview; disable the switch and verify the next popup contains no message text.
 5. Verify excluded app, grouping, lock screen, disabled/revoked access, and stopped pet produce no popup or history replay. Retest a normal screen lock and unlock from alpha02. 
 6. If Android denies access, report the exact message; the pet continues to work without notification access. No permission restriction is bypassed.
+
+
+## Alpha04 visual check
+
+1. Update over alpha03. Open **Character → Eye expression → Auto**. Wait about 10 seconds on the settings preview and separately with the floating pet. The pet should blink, look curious, return to neutral, and smile without tapping.
+2. Select **Wink** manually and wait. The idle face should not cycle. A tap, charging state, or allowed app notification should still produce its real reaction. Re-enable Auto and toggle Reduce motion to check that autonomous transitions stop.
+3. Compare Nothing OS (dot-matrix), Paper Comic (paper fibers), Pastel Jelly (soft gloss), and Anime (hard shade edge and sparkle), then compare the three glass finishes. Check both the pet body and expanded panel. AMOLED and Minimal Mono are deliberately restrained.
+4. Mix a dark body with a light-theme eye style and a colored panel with differently themed tiles. Check that the eye marks and controls are still readable, including on a light wallpaper. No full-screen refraction is simulated.

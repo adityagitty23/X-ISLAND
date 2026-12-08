@@ -44,17 +44,23 @@ internal class PetCanvas(context: Context) : View(context) {
     private val motif = Path()
     private val start = SystemClock.uptimeMillis()
     private var reactionAt: Long? = null
+    private var idleSince = start
+    private var bodyFinish = finishFor(PetTheme.PAPER)
+    private var bodyDetail = MaterialDetails(bodyFinish, 1f)
+    private var gradient = materialGradient(bodyFinish, PetTheme.PAPER.body.toInt(), 100f, 100f)
+    private var faceInk = readableInk(PetTheme.PAPER.ink.toInt(), PetTheme.PAPER.body.toInt())
     private val power = context.getSystemService(PowerManager::class.java)
     private val shader by lazy {
         runCatching {
             RuntimeShader("""
                 uniform float4 pigment;
                 uniform float gloss;
+                uniform float rimWeight;
                 half4 main(float2 p) {
                     float2 xy = p / 100.0;
                     float soft = exp(-9.0 * length(xy - float2(0.28, 0.18)));
                     float edge = smoothstep(0.3, 0.65, length(xy - float2(0.5, 0.53)));
-                    float highlight = gloss * min(0.85, 0.8 * soft + 0.37 * edge);
+                    float highlight = gloss * min(0.91, (1.2 - rimWeight) * soft + rimWeight * edge);
                     float3 rgb = mix(pigment.rgb, float3(1.0), highlight);
                     return half4(rgb * pigment.a, pigment.a);
                 }
@@ -63,9 +69,26 @@ internal class PetCanvas(context: Context) : View(context) {
     }
 
     var appearance = PetAppearance()
-        set(value) { field = value; invalidate() }
+        set(value) {
+            if (field.autoExpressions != value.autoExpressions) idleSince = SystemClock.uptimeMillis()
+            if (field.body != value.body) {
+                bodyFinish = finishFor(value.body)
+                bodyDetail = MaterialDetails(bodyFinish, 1f)
+                gradient = materialGradient(bodyFinish, value.body.body.toInt(), 100f, 100f)
+            }
+            if (field.body != value.body || field.eyes != value.eyes) {
+                faceInk = readableInk((value.eyes ?: value.body).ink.toInt(), value.body.body.toInt())
+            }
+            field = value
+            invalidate()
+        }
     var reaction: PetEye? = null
-        set(value) { field = value; invalidate() }
+        set(value) {
+            if (field == value) return
+            if (value == null) idleSince = SystemClock.uptimeMillis()
+            field = value
+            invalidate()
+        }
 
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
@@ -101,17 +124,27 @@ internal class PetCanvas(context: Context) : View(context) {
         }
         val theme = appearance.body
         fill.color = theme.body.toInt()
-        if (theme.glass > 0f && canvas.isHardwareAccelerated) {
-            fill.shader = shader?.apply {
+        val bodyShader = if (theme.glass > 0f && canvas.isHardwareAccelerated) {
+            shader?.apply {
                 val color = theme.body.toInt()
                 setFloatUniform("pigment", Color.red(color) / 255f, Color.green(color) / 255f,
                     Color.blue(color) / 255f, Color.alpha(color) / 255f)
                 setFloatUniform("gloss", theme.glass)
-                fill.alpha = 255
-            }
-        }
+                setFloatUniform("rimWeight", when (bodyFinish) {
+                    PetFinish.FROSTED -> .13f
+                    PetFinish.LIQUID_RIM -> .80f
+                    else -> .35f
+                })
+            } ?: gradient
+        } else gradient
+        fill.shader = bodyShader
+        if (bodyShader != null) fill.alpha = 255
         canvas.drawPath(shape, fill)
         fill.shader = null
+        canvas.save()
+        canvas.clipPath(shape)
+        bodyDetail.draw(canvas, 100f, 100f)
+        canvas.restore()
         appearance.outline?.let {
             stroke.color = it
             stroke.strokeWidth = 2.3f
@@ -125,15 +158,27 @@ internal class PetCanvas(context: Context) : View(context) {
         canvas.save()
         canvas.clipPath(shape)
         canvas.translate(0f, faceOffset)
-        val ink = (appearance.eyes ?: theme).ink.toInt()
-        val expression = if (pulse > .28f) PetEye.CURIOUS else reaction ?: appearance.expression
-        face(canvas, expression, ink, t)
+        val eyeFrame = chooseEyeFrame(appearance.expression, appearance.autoExpressions, noMotion,
+            reaction, pulse > .28f, now - idleSince)
+        val previous = eyeFrame.previous
+        if (previous != null && previous != eyeFrame.current) {
+            val incoming = (eyeFrame.mix * 255).toInt().coerceIn(0, 255)
+            drawEyeLayer(canvas, previous, faceInk, t, 255 - incoming)
+            drawEyeLayer(canvas, eyeFrame.current, faceInk, t, incoming)
+        } else face(canvas, eyeFrame.current, faceInk, t)
         canvas.restore()
         canvas.restore()
         if (!noMotion && isShown && windowVisibility == VISIBLE) {
             if (pulse > 0f && !power.isPowerSaveMode) postInvalidateOnAnimation()
             else postInvalidateDelayed(if (power.isPowerSaveMode) 84L else 33L)
         }
+    }
+
+    private fun drawEyeLayer(canvas: Canvas, eye: PetEye, ink: Int, t: Float, alpha: Int) {
+        if (alpha == 0) return
+        val n = canvas.saveLayerAlpha(2f, 22f, 98f, 77f, alpha)
+        face(canvas, eye, ink, t)
+        canvas.restoreToCount(n)
     }
 
     private fun face(canvas: Canvas, eye: PetEye, ink: Int, t: Float) {

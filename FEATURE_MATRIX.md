@@ -6,10 +6,10 @@
 |---|---|---|
 | User-controlled overlay | Implemented | Foreground service and stop action, hidden and non-touchable during sleep or lock, restores after unlock, safe bounds. Physical retest pending |
 | Whole-phone restart | Implemented, device verification pending | Optional boot restore, off by default; requires a previously started pet and overlay permission; OEM restrictions may block it |
-| Shapes, eyes, motion | Implemented | 12 body paths, 15 eye styles, eight selectable moves, no flips/spins/bottom shadows; advanced expression sequencing pending |
+| Shapes, eyes, motion | Implemented | 12 body paths, 15 eye styles, eight selectable moves, no flips/spins/bottom shadows; Auto idle eye changes and supported real reactions; full activity-specific expression sequencing pending |
 | Portrait and landscape | Implemented, device verification pending | Separate normalized positions and adaptive panel placement |
 | Gestures | Implemented, device verification pending | Single, configurable double, triple-unlock, edit-only drag, outside save/close, hold, page swipe for available active/tools pages |
-| Themes and character customization | Partial | Nine base palettes, independent body/eye/panel/tile mix, outline hex, optional back shadow, size and reduced motion; full theme-specific textures/materials and independent tokens for all components pending |
+| Themes and character customization | Partial | Nine first-pass finishes with distinct textures and shading on body, panel, tile and popup; independent mixing and outline/shadow. Custom textures, fonts, wallpaper sync, and complete per-component controls pending |
 | Hybrid Studio | Partial | Instant component mix saved locally; timeline, keyframes, tracks, variants, ordering, saved collections, import/export pending |
 | Expansion, blur and motion | Partial / restricted | Interruptible spring panel and cross-window blur with dim fallback implemented; no claim of all 18 expansion presets or 120 Hz hardware validation. Cannot blur status bar icons from application overlay |
 | Mini Quick Settings | Partial | Internet, Bluetooth, Display and Volume open Android controls. Flashlight uses CameraManager after grant. Settings/timer/stopwatch real; advanced tiles, live sliders, layouts and original custom icon set pending |

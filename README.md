@@ -5,7 +5,8 @@ A native, root-free floating Android companion for Nothing Phone (2) on Android 
 ## Current device-test milestone
 
 - Floating Canvas pet with a Compose studio, 12 shape paths, 15 eye styles and 8 body motions.
-- Nine base theme palettes; mix body, eye, panel and tile themes independently. Optional custom outline and soft back shadow.
+- Nine distinct visual finishes for the pet and panel surfaces, including dot matrix, paper grain, three glass treatments, jelly and cel shading. Mix body, eye, panel and tile themes independently. Optional custom outline and soft back shadow.
+- Under **Character → Eye expression**, choose **Auto** for changing idle expressions or pick a fixed eye style. Activity reactions remain separate.
 - Hold for Mini Quick Settings or the current activity. Triple tap to unlock dragging; tap outside to save. Set a double-tap shortcut in Pet Studio.
 - Local timer and stopwatch, charging/battery status, and controls that open Android panels or toggle the actual flashlight with consent.
 - Optional animated app notification popups. Grant Notification access in Pet Studio, choose apps, then turn on **Show pet popups**. The original stays in the shade, with no change to Android heads-up behavior.

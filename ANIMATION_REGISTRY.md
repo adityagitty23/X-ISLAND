@@ -225,3 +225,5 @@ All 178 approved activity/transition names and preview behaviors were recovered 
 **Body movements:** Gentle breathing, happy bounce, elastic stretch, soft squash, alert shake, music dance, energy pulse and sleeping motion.
 
 Character movements selected in the studio are not evidence that their associated activity presets are complete. No flipping, spinning or bottom shadows.
+
+Auto idle eye changes use the character library. They are not counted as additional activity presets.

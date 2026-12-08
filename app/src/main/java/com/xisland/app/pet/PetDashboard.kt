@@ -76,7 +76,12 @@ internal fun PetDashboard(overlayAllowed: Boolean, notificationAccess: Boolean,
                     NotificationStudio(notificationAccess, openNotificationAccess)
                     Text("Character", style = MaterialTheme.typography.titleLarge)
                     Selector("Body shape", a.shape.label, PetShape.entries.map { it.label }) { update(a.copy(shape = PetShape.entries[it])) }
-                    Selector("Eye expression", a.expression.label, PetEye.entries.map { it.label }) { update(a.copy(expression = PetEye.entries[it])) }
+                    Selector("Eye expression", if (a.autoExpressions) "Auto" else a.expression.label,
+                        listOf("Auto") + PetEye.entries.map { it.label }) { choice ->
+                        if (choice == 0) update(a.copy(autoExpressions = true))
+                        else update(a.copy(autoExpressions = false, expression = PetEye.entries[choice - 1]))
+                    }
+                    Text("Auto changes the pet’s idle look; activity reactions still take priority over idle.")
                     Selector("Body movement", a.motion.label, PetMotion.entries.map { it.label }) { update(a.copy(motion = PetMotion.entries[it])) }
                     Text("Floating pet size: ${a.sizeDp} dp")
                     Slider(a.sizeDp.toFloat(), { update(a.copy(sizeDp = it.roundToInt())) }, valueRange = sizeRange)
