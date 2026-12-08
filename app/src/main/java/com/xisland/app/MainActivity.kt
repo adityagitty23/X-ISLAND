@@ -17,6 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.xisland.app.core.IslandStore
 import com.xisland.app.overlay.IslandService
+import com.xisland.app.overlay.PetRunPreference
+import com.xisland.app.overlay.START_PET
 import com.xisland.app.pet.PetDashboard
 import com.xisland.app.pet.PetSettings
 
@@ -55,7 +57,10 @@ class MainActivity : ComponentActivity() {
                 overlayAllowed = overlayAllowed,
                 setOverlay = { enabled ->
                     when {
-                        !enabled -> stopService(Intent(this, IslandService::class.java))
+                        !enabled -> {
+                            PetRunPreference.setStarted(this, false)
+                            stopService(Intent(this, IslandService::class.java))
+                        }
                         !overlayAllowed -> openOverlaySettings()
                         ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
                             !getPreferences(MODE_PRIVATE).getBoolean("askedNotifications", false) -> {
@@ -86,7 +91,7 @@ class MainActivity : ComponentActivity() {
     private fun startOverlay() {
         if (!Settings.canDrawOverlays(this)) return openOverlaySettings()
         try {
-            ContextCompat.startForegroundService(this, Intent(this, IslandService::class.java))
+            ContextCompat.startForegroundService(this, Intent(this, IslandService::class.java).setAction(START_PET))
         } catch (_: RuntimeException) {
             Toast.makeText(this, "Android did not let X-ISLAND start.", Toast.LENGTH_LONG).show()
         }

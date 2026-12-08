@@ -42,6 +42,7 @@ internal class PetWindow(
     private val wm = wc.getSystemService(WindowManager::class.java)
     private fun dp(n: Int) = (n * wc.resources.displayMetrics.density).roundToInt()
     private var attached = false
+    private var suspended = false
     private var edit = false
     private var expanded = false
     private var page = 0
@@ -187,8 +188,20 @@ internal class PetWindow(
     }
 
     fun show() {
+        if (attached && suspended) {
+            suspended = false
+            relayout()
+            if (!attached) return
+            drawTransition()
+            if (!attached) return
+            root.visibility = View.VISIBLE
+            pet.invalidate()
+            return
+        }
         if (attached) { relayout(); return }
         try {
+            suspended = false
+            root.visibility = View.VISIBLE
             relayout()
             wm.addView(root, window)
             attached = true
@@ -200,7 +213,17 @@ internal class PetWindow(
         }
     }
 
-    fun hide() {
+    fun suspendForLock() {
+        if (!attached || suspended) return
+        suspended = true
+        root.visibility = View.INVISIBLE
+        resetInteraction()
+        updateBadge()
+        relayout()
+        drawTransition()
+    }
+
+    private fun resetInteraction() {
         transition?.cancel()
         transition = null
         root.removeCallbacks(hold)
@@ -208,6 +231,11 @@ internal class PetWindow(
         taps = 0
         edit = false; expanded = false; editPoint = null; progress = 0f
         panel.visibility = View.GONE; backdrop.visibility = View.GONE
+    }
+
+    fun hide() {
+        resetInteraction()
+        suspended = false
         if (!attached) return
         attached = false
         wm.removeCrossWindowBlurEnabledListener(blurChanged)
@@ -381,7 +409,11 @@ internal class PetWindow(
         val blurred = appearance.blurBehind && supportsBlur && mask > 0f
         backdrop.visibility = if (edit || expanded || mask > 0f) View.VISIBLE else View.GONE
         backdrop.setBackgroundColor(((if (edit) 36f else mask * if (blurred) 39f else 122f).roundToInt()) shl 24)
-        val flags = baseFlags or if (blurred) WindowManager.LayoutParams.FLAG_BLUR_BEHIND else 0
+        val flags = baseFlags or when {
+            suspended -> WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            blurred -> WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+            else -> 0
+        }
         val radius = if (blurred) (dp(28) * mask).roundToInt() else 0
         if (flags != window.flags || radius != window.blurBehindRadius) {
             window.flags = flags

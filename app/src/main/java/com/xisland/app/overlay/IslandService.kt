@@ -8,8 +8,10 @@ import android.content.pm.ServiceInfo
 import android.content.res.Configuration
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.hardware.display.DisplayManager
 import android.os.*
 import android.provider.Settings
+import android.view.Display
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -27,6 +29,24 @@ class IslandService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val handler = Handler(Looper.getMainLooper())
     private var receiverRegistered = false
+    private var displayRegistered = false
+    private val displayManager by lazy { getSystemService(DisplayManager::class.java) }
+    private val powerManager by lazy { getSystemService(PowerManager::class.java) }
+    private val keyguard by lazy { getSystemService(KeyguardManager::class.java) }
+    private var displayState: Int? = null
+    private var wakeRetryUntil = 0L
+    private val wakeRetry = Runnable { reconcileWake() }
+    private val displayListener = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) = Unit
+        override fun onDisplayRemoved(displayId: Int) = Unit
+        override fun onDisplayChanged(displayId: Int) {
+            if (displayId != Display.DEFAULT_DISPLAY) return
+            val newState = displayManager.getDisplay(displayId)?.state
+            if (displayState == newState) return
+            displayState = newState
+            if (newState == Display.STATE_ON) checkAfterWake() else screenSleeping()
+        }
+    }
     private var charging = false
     private var battery = -1
     private var completed: IslandClock? = null
@@ -53,7 +73,8 @@ class IslandService : Service() {
                     battery = if (level >= 0 && scale > 0) (level * 100 / scale).coerceIn(0, 100) else -1
                     repaint()
                 }
-                Intent.ACTION_SCREEN_OFF, Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> applyVisibility()
+                Intent.ACTION_SCREEN_OFF -> screenSleeping()
+                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> checkAfterWake()
             }
         }
     }
@@ -71,7 +92,19 @@ class IslandService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == "com.xisland.app.STOP" || !Settings.canDrawOverlays(this)) {
+        val action = intent?.action
+        val userStart = action == START_PET
+        val hasPermission = Settings.canDrawOverlays(this)
+        if (action == STOP_PET || !hasPermission) {
+            PetRunPreference.setStarted(this, false)
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        if (!userStart && !PetRunPreference.wasStarted(this)) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        if (action == RESTORE_PET && !PetSettings.appearance.value.restoreAfterRestart) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -80,7 +113,7 @@ class IslandService : Service() {
             .setContentText("Tap to open settings or stop the overlay.")
             .setContentIntent(openIntent()).setOngoing(true).setOnlyAlertOnce(true)
             .addAction(0, "Stop pet", PendingIntent.getService(this, 1,
-                Intent(this, IslandService::class.java).setAction("com.xisland.app.STOP"),
+                Intent(this, IslandService::class.java).setAction(STOP_PET),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build()
         try {
             val serviceType = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
@@ -91,7 +124,11 @@ class IslandService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (job != null) return START_NOT_STICKY
+        if (userStart) PetRunPreference.setStarted(this, true)
+        if (job != null) {
+            checkAfterWake()
+            return START_STICKY
+        }
 
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_BATTERY_CHANGED)
@@ -103,6 +140,9 @@ class IslandService : Service() {
             if (it.action == Intent.ACTION_BATTERY_CHANGED) eventReceiver.onReceive(this, it)
         }
         receiverRegistered = true
+        displayState = displayManager.getDisplay(Display.DEFAULT_DISPLAY)?.state
+        displayManager.registerDisplayListener(displayListener, handler)
+        displayRegistered = true
         IslandStore.setOverlay(true)
         job = scope.launch {
             launch { PetSettings.appearance.collect { overlay.appearance = it; applyVisibility(); repaint() } }
@@ -128,8 +168,8 @@ class IslandService : Service() {
                 }
             }
         }
-        applyVisibility()
-        return START_NOT_STICKY
+        if (powerManager.isInteractive) checkAfterWake() else screenSleeping()
+        return START_STICKY
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -137,14 +177,43 @@ class IslandService : Service() {
         applyVisibility()
     }
 
-    private fun applyVisibility() {
-        if (!Settings.canDrawOverlays(this)) {
-            stopSelf()
-            return
+    private fun screenSleeping() {
+        wakeRetryUntil = 0L
+        handler.removeCallbacks(wakeRetry)
+        overlay.suspendForLock()
+    }
+
+    private fun checkAfterWake() {
+        handler.removeCallbacks(wakeRetry)
+        wakeRetryUntil = SystemClock.uptimeMillis() + WAKE_RETRY_WINDOW_MS
+        reconcileWake()
+    }
+
+    private fun reconcileWake() {
+        val state = applyVisibility()
+        if (retryWake(SystemClock.uptimeMillis(), wakeRetryUntil, state)) {
+            // Display wake can arrive before keyguard has finished dismissing. Stop polling
+            // when visible, after the short deadline, or as soon as the screen sleeps again.
+            handler.postDelayed(wakeRetry, 300L)
         }
-        val screenOn = getSystemService(PowerManager::class.java).isInteractive
-        val locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked
-        if (screenOn && !locked) overlay.show() else overlay.hide()
+    }
+
+    private fun applyVisibility(): OverlayVisibility {
+        val display = displayManager.getDisplay(Display.DEFAULT_DISPLAY)
+        val permission = Settings.canDrawOverlays(this)
+        val state = overlayVisibility(PetRunPreference.wasStarted(this), permission,
+            powerManager.isInteractive, display == null || display.state == Display.STATE_ON,
+            keyguard.isKeyguardLocked)
+        when (state) {
+            OverlayVisibility.SHOW -> overlay.show()
+            OverlayVisibility.HIDE -> overlay.suspendForLock()
+            OverlayVisibility.STOP -> {
+                if (!permission) PetRunPreference.setStarted(this, false)
+                overlay.suspendForLock()
+                stopSelf()
+            }
+        }
+        return state
     }
 
     private fun repaint(now: Long = SystemClock.elapsedRealtime()) {
@@ -223,6 +292,8 @@ class IslandService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        handler.removeCallbacks(wakeRetry)
+        if (displayRegistered) displayManager.unregisterDisplayListener(displayListener)
         if (receiverRegistered) unregisterReceiver(eventReceiver)
         if (torchWatching) cameraManager.unregisterTorchCallback(torchCallback)
         if (torchOn) torchId?.let { runCatching { cameraManager.setTorchMode(it, false) } }

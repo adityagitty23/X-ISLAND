@@ -4,7 +4,8 @@
 
 | Area | Status | Current behavior / remaining condition |
 |---|---|---|
-| User-controlled overlay | Implemented | Foreground service, notification stop action, hides on screen off/lock, safe bounds |
+| User-controlled overlay | Implemented | Foreground service and stop action, hidden and non-touchable during sleep or lock, restores after unlock, safe bounds. Physical retest pending |
+| Whole-phone restart | Implemented, device verification pending | Optional boot restore, off by default; requires a previously started pet and overlay permission; OEM restrictions may block it |
 | Shapes, eyes, motion | Implemented | 12 body paths, 15 eye styles, eight selectable moves, no flips/spins/bottom shadows; advanced expression sequencing pending |
 | Portrait and landscape | Implemented, device verification pending | Separate normalized positions and adaptive panel placement |
 | Gestures | Implemented, device verification pending | Single, configurable double, triple-unlock, edit-only drag, outside save/close, hold, page swipe for available active/tools pages |

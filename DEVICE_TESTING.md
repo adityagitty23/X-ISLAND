@@ -24,3 +24,13 @@ Physical Android 16 verification is required; passing a compiler or unit test is
 | Lock and unlock, turn Battery Saver on, revoke overlay, stop via notification | No pet on lock screen; fallback and service shutdown recover cleanly |
 
 Collect the Nothing OS version and which step failed if reporting a bug. If useful, share a screen recording without personal notifications. Later milestones add tests for real WhatsApp reception/replies, shade preservation, auto-hide, activity concurrency, Glyph, GPU/CPU frame traces, and signing/upgrade.
+
+
+## Alpha02 screen wake regression
+
+1. Update in place from pet alpha01. Open it once and tap **Start floating pet**.
+2. From Home or another app, press the power button to lock. Wake the phone without unlocking: the pet must be invisible and must not intercept touches.
+3. Unlock and return to the same foreground app. The pet should return to the saved position without opening Pet Studio. Repeat three times, including holding the lock screen more than 15 seconds before unlocking.
+4. Repeat with the pet panel expanded before locking. It should return collapsed, with no stale blur or touch-blocking panel.
+5. Optional: switch on **Restore after phone restart**, leave the pet running, restart the phone and unlock. It should return. Stop the pet via its notification, restart and confirm it stays off. Repeat with restore disabled and confirm no auto-start.
+6. If it fails after a regular screen lock, check whether the **Stop pet** notification is still present after unlock; tell us which step failed. The status distinguishes window visibility from service restart.

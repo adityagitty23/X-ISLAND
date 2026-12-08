@@ -4,6 +4,7 @@
 |---|---|---|
 | Display over other apps (`SYSTEM_ALERT_WINDOW`) | Yes; off until granted | Show pet only after user starts it |
 | Foreground service / special use | Yes | User-enabled live pet; can be stopped from app and its notification |
+| Boot completed | Optional behavior, off by default | Start the previously enabled pet after reboot and unlock only if the user enables Restore after phone restart |
 | Post notifications | Optional | Foreground service notification visibility in shade and timer-finished alert. If denied, the clock can still run but its alert is not posted |
 | Camera | Optional, requested only when flashlight is tapped | Control the torch through public CameraManager APIs; no capture |
 | Notification access | No, planned opt-in | Mirror only approved app content and invoke supported reply action explicitly |
@@ -14,4 +15,4 @@ Private settings stay on-device in this milestone. No analytics, network permiss
 
 - Android places [application overlays below the status bar and IME](https://developer.android.com/reference/android/view/WindowManager.LayoutParams#TYPE_APPLICATION_OVERLAY). [Blur-behind](https://developer.android.com/reference/android/view/Window.html#setBackgroundBlurRadius(int)) operates below the overlay and may be disabled by hardware or the OS. A dimming fallback does not blur pixels or status icons.
 - [Notification channel behavior](https://developer.android.com/design/ui/mobile/guides/home-screen/notifications) belongs to Android and the user. DND [suppression of peeking](https://developer.android.com/reference/android/app/NotificationManager.Policy#SUPPRESSED_EFFECT_PEEK) is a DND behavior, not permission to silently change another app's channel. Do not cancel originals. [Android redacts sensitive notification content](https://developer.android.com/about/versions/15/behavior-changes-all#security) regardless of mirroring preferences.
-- [Foreground-service rules](https://developer.android.com/develop/background-work/services/fgs/changes) restrict starting overlays from the background. Start from X-ISLAND's visible Activity; don't silently launch on boot.
+- [Foreground-service rules](https://developer.android.com/develop/background-work/services/fgs/changes) restrict starting overlays from the background. Start manually from the visible app. An explicit, optional restore uses the [boot broadcast exemption](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start#exemptions) for the special-use overlay service. Android or OEM restrictions and force-stop can still prevent restore. No background-start bypass is used.

@@ -9,10 +9,12 @@ Touch/long press/swipe → PetWindow → window state / clock event / Android co
 ```
 
 - Reuses the existing Gradle wrapper, min SDK 33/compile-target 36 setup, foreground-service lifecycle, notification stop action, clock math, Android settings intents and battery observation. The legacy palette, dashboard and island window remain in source for reference but do not render on the pet path.
-- `PetWindow`: user-enabled application overlay on the default display. Compact bounds are small, inset-safe, and do not intercept exterior touches. A full-screen surface exists only for edit/expansion and intercepts the intentional tap-outside gesture. Position is stored as fractions of safe bounds separately for portrait and landscape.
+- `PetWindow`: user-enabled application overlay on the default display. Compact bounds are small, inset-safe, and do not intercept exterior touches. A full-screen surface exists only for edit/expansion and intercepts the intentional tap-outside gesture. Position is stored as fractions of safe bounds separately for portrait and landscape. During screen sleep/lock, the attached overlay is invisible and non-touchable; open controls and pending gestures are reset. Wake and unlock broadcasts plus the default display observer drive a bounded recheck of the power/display/keyguard signals.
 - `PetCanvas`: original path silhouettes and independently rendered expressions, upright scale/translation-only motions, optional outline and silhouette shadow, AGSL material highlight (native local pet effect), solid Canvas fallback. AGSL is not a raw screen-capture or background-blur API.
 - `PetWindow` uses platform blur-behind only while expanded and enabled, with dim when unavailable. Animation keeps current progress when reversed. System windows above X-ISLAND are unaffected. Rendering runs at a lower idle pace; interaction invalidates on frames. Actual achieved refresh and battery cost need device measurement.
 - `PetSettings`: private preferences behind a StateFlow, no database needed for first milestone. A later migration can keep keys through a versioned DataStore profile; Room is intended for named timelines and preset collections. The debug package intentionally installs alongside the island APK, not as its update.
+
+- The service keeps a separate private flag for a user-started pet. A sticky restart rechecks it and overlay access; the in-app Stop button and notification Stop action clear it. A non-exported boot receiver can restore only after normal boot and only with the separate opt-in enabled. No retry or battery exemption is requested if boot launch is blocked.
 
 ## Staged interfaces
 

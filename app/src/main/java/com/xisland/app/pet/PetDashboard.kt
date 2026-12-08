@@ -68,6 +68,8 @@ internal fun PetDashboard(overlayAllowed: Boolean, setOverlay: (Boolean) -> Unit
                     Button(onClick = { setOverlay(!running) }, modifier = Modifier.fillMaxWidth()) {
                         Text(if (running) "Stop floating pet" else if (overlayAllowed) "Start floating pet" else "Allow display over other apps")
                     }
+                    Toggle("Restore after phone restart", a.restoreAfterRestart) { update(a.copy(restoreAfterRestart = it)) }
+                    Text("The pet only returns after unlock, and only if you left it running.")
                     Text("Hold to open controls. Triple tap to move; tap outside to save.")
                     Text("Character", style = MaterialTheme.typography.titleLarge)
                     Selector("Body shape", a.shape.label, PetShape.entries.map { it.label }) { update(a.copy(shape = PetShape.entries[it])) }

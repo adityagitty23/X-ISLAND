@@ -2,12 +2,13 @@
 
 A native, root-free floating Android companion for Nothing Phone (2) on Android 16. The pet replaces the original island as the main character; the approved activity and control features remain in the release scope. No ads, subscription, sign-in or mandatory backend.
 
-## First device-test milestone
+## Current device-test milestone
 
 - Floating Canvas pet with a Compose studio, 12 shape paths, 15 eye styles and 8 body motions.
 - Nine base theme palettes; mix body, eye, panel and tile themes independently. Optional custom outline and soft back shadow.
 - Hold for Mini Quick Settings or the current activity. Triple tap to unlock dragging; tap outside to save. Set a double-tap shortcut in Pet Studio.
 - Local timer and stopwatch, charging/battery status, and controls that open Android panels or toggle the actual flashlight with consent.
+- The pet is hidden while locked and is restored after unlock. Whole-phone restart restoration is a separate opt-in toggle. Confirm both on-device.
 - Portrait/landscape geometry and independently saved positions; system blur behind the expanded panel when Android exposes it, with a dim fallback.
 
 This is a **test build**, not the finished X-ISLAND release. See [feature matrix](FEATURE_MATRIX.md) for availability and [animation registry](ANIMATION_REGISTRY.md) for approved presets. The test app ID `com.xisland.pet` installs separately from `com.xisland.app`. Stop the original island overlay before testing.

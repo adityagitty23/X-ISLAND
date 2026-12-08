@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0-pet-alpha02
+
+- Restore the floating pet after normal screen wake and unlock without recreating the overlay window.
+- Watch display state and retry briefly when Android is still dismissing the keyguard. Leave no touchable pet or blur on the lock screen.
+- Preserve the user's enabled state across system service restarts; explicit Stop still wins.
+- Add optional **Restore after phone restart**. It is off by default and never takes effect before first unlock.
+- No notification integration changes.
+
 ## 0.2.0-pet-alpha01
 
 - Begin the pet companion on an independent development branch and test package.
