@@ -62,3 +62,12 @@ The visual acceptance gates for future device builds are listed in [VISUAL_ENGIN
 2. Turn off **Quick Panel labels** in Pet Studio, then re-open the panel. Only the glyphs should remain visible. With TalkBack enabled, each tile should still announce its action.
 3. Check that Internet, Bluetooth, Display and Volume open Android controls; flashlight uses the existing permission path; Timer and Stopwatch start actual local activities; Studio opens the pet app.
 4. With large text or a narrow panel, re-open Quick Settings and scroll if necessary. The controls should remain reachable. Switch the tile theme and check icon and caption legibility.
+
+
+## Alpha06 missing-popup check
+
+1. Start the pet, enable Notification access and select an app in Pet Studio. Turn on **Show pet popups**. The setup line distinguishes Android permission from listener connection and app selection.
+2. Tap **Send quiet test notification** while unlocked and grant posting permission if Android requests it. Confirm the listener gets the test and the pet bubble appears. The test is a real local Android notification; it is quiet and remains in the shade until dismissed normally.
+3. With the pet idle, then while Quick Settings is open, receive a new alert from the selected app. It should appear beside the pet if a clear region exists. The Android original remains in the shade in every case.
+4. If Android also pops up above the status area, open **Android popup settings**, choose the source app, and open the relevant notification category. If a separate **Pop on screen** switch exists, disable only that switch. Do not turn off the app or category or use DND just to remove the duplicate.
+5. If access is granted but the listener is disconnected, try **Reconnect notification listener**. Record the exact setup/test status if it fails. Some Android install methods restrict notification access; X-ISLAND does not bypass those restrictions.

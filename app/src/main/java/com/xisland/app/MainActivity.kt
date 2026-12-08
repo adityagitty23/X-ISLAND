@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.xisland.app.core.IslandStore
+import com.xisland.app.alerts.AlertDiagnostics
 import com.xisland.app.alerts.PetAlertFeed
 import com.xisland.app.alerts.PetAlertSettings
 import com.xisland.app.alerts.hasNotificationAccess
@@ -31,6 +32,10 @@ class MainActivity : ComponentActivity() {
 
     private val notificationRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         startOverlay()
+    }
+
+    private val popupTestRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        AlertDiagnostics.sendTest(this)
     }
 
     private val torchRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -62,6 +67,7 @@ class MainActivity : ComponentActivity() {
                 overlayAllowed = overlayAllowed,
                 notificationAccess = notificationAccess,
                 openNotificationAccess = ::openNotificationAccess,
+                testPetPopup = ::testPetPopup,
                 setOverlay = { enabled ->
                     when {
                         !enabled -> {
@@ -87,6 +93,15 @@ class MainActivity : ComponentActivity() {
         overlayAllowed = Settings.canDrawOverlays(this)
         notificationAccess = hasNotificationAccess(this)
         if (!notificationAccess) PetAlertFeed.clear()
+        else AlertDiagnostics.reconnect(this)
+    }
+
+    private fun testPetPopup() {
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+            AlertDiagnostics.sendTest(this)
+        } else {
+            popupTestRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     private fun openNotificationAccess() {

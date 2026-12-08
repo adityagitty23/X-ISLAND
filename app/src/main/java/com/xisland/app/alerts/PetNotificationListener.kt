@@ -22,11 +22,13 @@ class PetNotificationListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         connected = true
+        AlertDiagnostics.listenerConnected(true)
         PetAlertSettings.load(applicationContext)
     }
 
     override fun onListenerDisconnected() {
         connected = false
+        AlertDiagnostics.listenerConnected(false)
         PetAlertFeed.clear()
         PetAlertFeed.resetDismissal()
     }
@@ -35,7 +37,15 @@ class PetNotificationListener : NotificationListenerService() {
         if (!connected || !IslandStore.overlay.value || !power.isInteractive || keyguard.isKeyguardLocked) return
         val prefs = PetAlertSettings.preferences.value
         val pkg = sbn.packageName
-        if (!prefs.enabled || pkg !in prefs.packages) return
+        if (!prefs.enabled) return
+        if (pkg == packageName) {
+            if (AlertDiagnostics.receiveTest(sbn.tag, sbn.id, ownPackage = true)) {
+                PetAlertFeed.post(PetAlert(sbn.key, pkg, "X-ISLAND Pet", "Test popup",
+                    postedAt = SystemClock.uptimeMillis(), testTag = sbn.tag))
+            }
+            return
+        }
+        if (pkg !in prefs.packages) return
         val n = sbn.notification
         val ranking = Ranking()
         val interrupted = rankingMap.getRanking(sbn.key, ranking) &&

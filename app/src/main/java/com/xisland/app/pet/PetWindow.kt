@@ -26,6 +26,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.view.ViewCompat
+import com.xisland.app.alerts.AlertDiagnostics
 import com.xisland.app.alerts.PetAlert
 import com.xisland.app.alerts.PetAlertFeed
 import com.xisland.app.alerts.PetPopupWindow
@@ -56,6 +57,7 @@ internal class PetWindow(
     private var geometryWide: Boolean? = null
     private var editPoint: PetPoint? = null
     private var shownPoint = PetPoint(0, 0)
+    private var panelBox: ScreenBox? = null
     private var snap = IslandSnapshot()
     private var alert: PetAlert? = null
     private val popup = PetPopupWindow(wc)
@@ -279,15 +281,15 @@ internal class PetWindow(
 
     private fun refreshPopup() {
         val value = alert
-        if (value == null || !attached || suspended || edit || expanded ||
-            panel.visibility == View.VISIBLE || root.visibility != View.VISIBLE) {
+        if (value == null || !attached || suspended || edit || root.visibility != View.VISIBLE) {
             popup.hide()
             return
         }
         val g = geometry()
-        popup.show(value, ScreenBox(g.left, g.top, g.right, g.bottom),
+        val showing = popup.show(value, ScreenBox(g.left, g.top, g.right, g.bottom),
             ScreenBox(shownPoint.x, shownPoint.y, shownPoint.x + g.petW, shownPoint.y + g.petH),
-            appearance.panel, appearance.reduceMotion)
+            appearance.panel, appearance.reduceMotion, panelBox)
+        if (showing) AlertDiagnostics.popupAdded(value.testTag)
     }
 
     private fun updateBadge() {
@@ -507,6 +509,9 @@ internal class PetWindow(
             } else (point.x + g.petW / 2 - panelWidth / 2).coerceIn(g.left, g.right - panelWidth)
             val y = if (canSide) point.y.coerceIn(g.top, g.bottom - panelHeight) else point.y + g.petH + dp(6)
             place(panel, x, y, panelWidth, panelHeight)
+            panelBox = ScreenBox(x, y, x + panelWidth, y + panelHeight)
+        } else {
+            panelBox = null
         }
         val x = if (full) 0 else point.x
         val y = if (full) 0 else point.y

@@ -3,6 +3,8 @@ package com.xisland.app.alerts
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.xisland.app.core.IslandStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -46,10 +49,15 @@ private fun launchableApps(context: Context): List<SelectableApp> {
 }
 
 @Composable
-internal fun NotificationStudio(access: Boolean, openAccess: () -> Unit) {
+internal fun NotificationStudio(access: Boolean, openAccess: () -> Unit, sendTest: () -> Unit) {
     val context = LocalContext.current
     val prefs by PetAlertSettings.preferences.collectAsStateWithLifecycle()
+    val connected by AlertDiagnostics.connected.collectAsStateWithLifecycle()
+    val running by IslandStore.overlay.collectAsStateWithLifecycle()
+    val test by AlertDiagnostics.test.collectAsStateWithLifecycle()
+    val setup = popupSetup(access, connected, running, prefs.enabled, prefs.packages.isNotEmpty())
     var picking by remember { mutableStateOf(false) }
+    var androidSettings by remember { mutableStateOf(false) }
     Text("Pet notifications", style = MaterialTheme.typography.titleLarge)
     Text("Show a short popup for new notifications from apps you choose. Originals stay in the notification shade.")
     OutlinedButton(onClick = openAccess, modifier = Modifier.fillMaxWidth()) {
@@ -66,7 +74,45 @@ internal fun NotificationStudio(access: Boolean, openAccess: () -> Unit) {
     }
     Text(if (prefs.showContent) "Message text is shown briefly on your screen, never saved or sent."
          else "Popups show only the app name by default.")
-    Text("This does not turn off Android’s own popups.")
+    Text(when (setup) {
+        PopupSetup.GRANT_ACCESS -> "Grant Notification access in Android Settings."
+        PopupSetup.CONNECT -> "Android granted access, but the listener isn’t connected yet."
+        PopupSetup.START_PET -> "Start the floating pet to show popups."
+        PopupSetup.ENABLE_POPUPS -> "Turn on Show pet popups."
+        PopupSetup.CHOOSE_APP -> "Listener connected. Choose at least one app to mirror."
+        PopupSetup.READY -> "Listener connected. The pet is ready for new alerts."
+    })
+    if (setup == PopupSetup.CONNECT) {
+        OutlinedButton(onClick = { AlertDiagnostics.reconnect(context) }, modifier = Modifier.fillMaxWidth()) {
+            Text("Reconnect notification listener")
+        }
+    }
+    OutlinedButton(onClick = sendTest, modifier = Modifier.fillMaxWidth(),
+        enabled = canTestPopup(setup) && test != PopupTestStep.POSTING && test != PopupTestStep.LISTENER_RECEIVED) {
+        Text("Send quiet test notification")
+    }
+    if (test != PopupTestStep.IDLE) Text(when (test) {
+        PopupTestStep.IDLE -> ""
+        PopupTestStep.POSTING -> "Test posted. Waiting for Android to deliver it to the pet."
+        PopupTestStep.LISTENER_RECEIVED -> "The listener received the test. Waiting for the popup."
+        PopupTestStep.POPUP_ADDED -> "The listener received the test and opened the pet popup."
+        PopupTestStep.NO_EVENT -> "The listener didn’t receive the test. Check access and whether Android allowed the notification."
+        PopupTestStep.NO_WINDOW -> "The test arrived, but the pet couldn’t open a popup in the available space."
+        PopupTestStep.POST_BLOCKED -> "Android blocked the test notification. Check X-ISLAND’s notification permission."
+    })
+    OutlinedButton(onClick = { androidSettings = true }, enabled = prefs.packages.isNotEmpty(),
+        modifier = Modifier.fillMaxWidth()) { Text("Android popup settings") }
+    Text("To hide an Android popup, open its category and turn off Pop on screen if available. Keep the category enabled to keep the shade notification.")
+    if (androidSettings) {
+        AndroidPopupSettings(prefs.packages, onClose = { androidSettings = false }) { pkg ->
+            androidSettings = false
+            try {
+                context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg))
+            } catch (_: RuntimeException) {
+                Toast.makeText(context, "Open the app’s notification settings in Android.", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
     if (picking) {
         AppPicker(prefs.packages, onClose = { picking = false }, onSave = { selections ->
             PetAlertSettings.save(context, prefs.copy(packages = selections))
@@ -121,5 +167,27 @@ private fun AppPicker(current: Set<String>, onClose: () -> Unit, onSave: (Set<St
         },
         confirmButton = { TextButton(onClick = { onSave(selected) }) { Text("Save") } },
         dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } }
+    )
+}
+
+@Composable
+private fun AndroidPopupSettings(selected: Set<String>, onClose: () -> Unit, open: (String) -> Unit) {
+    val context = LocalContext.current.applicationContext
+    var apps by remember { mutableStateOf<List<SelectableApp>>(emptyList()) }
+    LaunchedEffect(context, selected) {
+        apps = withContext(Dispatchers.IO) { runCatching { launchableApps(context) }.getOrDefault(emptyList()) }
+    }
+    val labels = apps.associate { it.pkg to it.name }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Android popup settings") },
+        text = {
+            LazyColumn(Modifier.heightIn(max = 250.dp)) {
+                items(selected.sortedBy { labels[it] ?: it }, key = { it }) { pkg ->
+                    TextButton(onClick = { open(pkg) }, modifier = Modifier.fillMaxWidth()) { Text(labels[pkg] ?: pkg) }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text("Close") } }
     )
 }

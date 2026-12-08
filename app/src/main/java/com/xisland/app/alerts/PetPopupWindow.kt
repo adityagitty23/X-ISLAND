@@ -55,11 +55,12 @@ internal class PetPopupWindow(private val context: Context) {
         setFitInsetsTypes(0)
     }
 
-    fun show(alert: PetAlert, screen: ScreenBox, pet: ScreenBox, theme: PetTheme, reducedMotion: Boolean) {
-        if (alert.expiresAt <= SystemClock.uptimeMillis()) { hide(); return }
+    fun show(alert: PetAlert, screen: ScreenBox, pet: ScreenBox, theme: PetTheme, reducedMotion: Boolean,
+        expandedPanel: ScreenBox? = null): Boolean {
+        if (alert.expiresAt <= SystemClock.uptimeMillis()) { hide(); return false }
         val content = listOfNotNull(alert.title, alert.content).joinToString(" · ").ifBlank { "New notification" }
-        val destination = positionPopup(screen, pet, dp(275), dp(if (content.length > 54) 82 else 64), dp(5))
-            ?: run { hide(); return }
+        val destination = positionPopup(screen, pet, dp(275), dp(if (content.length > 54) 82 else 64), dp(5), expandedPanel)
+            ?: run { hide(); return false }
         val changed = shown != alert || appearance != theme
         if (changed) {
             title.text = alert.appLabel
@@ -71,7 +72,7 @@ internal class PetPopupWindow(private val context: Context) {
             shown = alert
             appearance = theme
         }
-        if (attached && placement == destination) return
+        if (attached && placement == destination) return true
         placement = destination
         params.x = destination.x; params.y = destination.y
         params.width = destination.width; params.height = destination.height
@@ -92,6 +93,7 @@ internal class PetPopupWindow(private val context: Context) {
             // OS-restricted surfaces may reject overlays. The original remains untouched.
             hide()
         }
+        return attached
     }
 
     fun hide() {

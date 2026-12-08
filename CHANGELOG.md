@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-pet-alpha06
+
+- Show whether Android access is granted, the listener is connected, the pet is running, and chosen apps are ready.
+- Add a quiet, explicit self-test that passes through Android's real notification listener, then reports whether a pet popup window opened.
+- Let pet popups appear near the expanded panel when there is enough room, instead of blocking them for every expanded state.
+- Add an Android notification settings shortcut for selected apps. The user controls any native heads-up switch; this APK does not turn off or cancel Android notifications.
+
 ## 0.2.0-pet-alpha05
 
 - Replace the eight text-only Mini Quick Settings controls with icon-first tiles drawn for X-ISLAND, and an icon for the active-activity shortcut.

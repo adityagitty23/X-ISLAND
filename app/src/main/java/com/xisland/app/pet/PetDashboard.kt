@@ -46,7 +46,7 @@ internal fun parseOutline(value: String): Int? {
 
 @Composable
 internal fun PetDashboard(overlayAllowed: Boolean, notificationAccess: Boolean,
-    openNotificationAccess: () -> Unit, setOverlay: (Boolean) -> Unit, update: (PetAppearance) -> Unit) {
+    openNotificationAccess: () -> Unit, testPetPopup: () -> Unit, setOverlay: (Boolean) -> Unit, update: (PetAppearance) -> Unit) {
     val a by PetSettings.appearance.collectAsStateWithLifecycle()
     val running by IslandStore.overlay.collectAsStateWithLifecycle()
     val sizeRange = 50f..92f
@@ -73,7 +73,7 @@ internal fun PetDashboard(overlayAllowed: Boolean, notificationAccess: Boolean,
                     Toggle("Restore after phone restart", a.restoreAfterRestart) { update(a.copy(restoreAfterRestart = it)) }
                     Text("The pet only returns after unlock, and only if you left it running.")
                     Text("Hold to open controls. Triple tap to move; tap outside to save.")
-                    NotificationStudio(notificationAccess, openNotificationAccess)
+                    NotificationStudio(notificationAccess, openNotificationAccess, testPetPopup)
                     Text("Character", style = MaterialTheme.typography.titleLarge)
                     Selector("Body shape", a.shape.label, PetShape.entries.map { it.label }) { update(a.copy(shape = PetShape.entries[it])) }
                     Selector("Eye expression", if (a.autoExpressions) "Auto" else a.expression.label,

@@ -31,7 +31,8 @@ internal data class PetAlert(
     val appLabel: String,
     val title: String? = null,
     val content: String? = null,
-    val postedAt: Long
+    val postedAt: Long,
+    val testTag: String? = null
 ) {
     val expiresAt: Long get() = postedAt + PREVIEW_LIFETIME_MS
     fun samePresentation(other: PetAlert): Boolean =
@@ -68,16 +69,24 @@ internal fun previewText(value: CharSequence?, maxCodePoints: Int): String? {
 internal data class ScreenBox(val left: Int, val top: Int, val right: Int, val bottom: Int)
 internal data class PopupPlacement(val x: Int, val y: Int, val width: Int, val height: Int)
 
-internal fun positionPopup(screen: ScreenBox, pet: ScreenBox, desiredWidth: Int, height: Int, gap: Int): PopupPlacement? {
+private fun ScreenBox.touchesWithGap(x: Int, y: Int, width: Int, height: Int, gap: Int) =
+    x < right + gap && x + width > left - gap && y < bottom + gap && y + height > top - gap
+
+internal fun positionPopup(screen: ScreenBox, pet: ScreenBox, desiredWidth: Int, height: Int,
+    gap: Int, expandedPanel: ScreenBox? = null): PopupPlacement? {
     val width = minOf(desiredWidth, screen.right - screen.left)
     if (width <= 0 || height <= 0) return null
-    val below = pet.bottom + gap
-    val above = pet.top - gap - height
-    val y = when {
-        below + height <= screen.bottom && below >= screen.top -> below
-        above >= screen.top && above + height <= screen.bottom -> above
-        else -> return null
+    val center = ((pet.left + pet.right - width) / 2).coerceIn(screen.left, screen.right - width)
+    val candidates = mutableListOf(center to pet.bottom + gap, center to pet.top - gap - height)
+    if (expandedPanel != null) {
+        candidates.add(center to maxOf(pet.bottom, expandedPanel.bottom) + gap)
+        candidates.add(center to minOf(pet.top, expandedPanel.top) - gap - height)
+        candidates.add(expandedPanel.right + gap to pet.top.coerceIn(screen.top, maxOf(screen.top, screen.bottom - height)))
+        candidates.add(expandedPanel.left - gap - width to pet.top.coerceIn(screen.top, maxOf(screen.top, screen.bottom - height)))
     }
-    val x = ((pet.left + pet.right - width) / 2).coerceIn(screen.left, screen.right - width)
-    return PopupPlacement(x, y, width, height)
+    return candidates.firstOrNull { (x, y) ->
+        x >= screen.left && x + width <= screen.right && y >= screen.top && y + height <= screen.bottom &&
+            !pet.touchesWithGap(x, y, width, height, gap) &&
+            expandedPanel?.touchesWithGap(x, y, width, height, gap) != true
+    }?.let { (x, y) -> PopupPlacement(x, y, width, height) }
 }

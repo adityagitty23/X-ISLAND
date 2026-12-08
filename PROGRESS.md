@@ -41,3 +41,9 @@ Recorded all 14 approved additions and mapped them against alpha04. Stability, r
 Replaced the text-only Quick Panel with eight project-drawn glyphs for existing actions, an activity shortcut icon, and optional captions. The icons use the tile theme and retain an accessible action name in both display modes. Layout changes its column count for compact widths and large font sizes when the panel opens. No new controls or fake states.
 
 Assemble, Android lint, and 36 unit tests passed. The APK version, matching signer and 16 KB alignment were verified. Actual interaction and TalkBack testing on Nothing Phone (2) are still pending. Notification behavior is unchanged in this APK.
+
+## Alpha06 popup diagnostics and Android settings shortcut
+
+Added distinct setup states and safe listener reconnection, a real local quiet test notification, and bounded popup placement that can work near an open panel. Added a shortcut to the selected app's Android notification settings. X-ISLAND does not disable Android's own heads-up popups, alter DND, or remove original notifications. The root cause of missing pet popups on the target device remains unverified pending the real self-test on the phone.
+
+Assemble, Android lint and 41 unit tests passed. Verified the APK version, signer continuity and 16 KB alignment. On-device notification delivery, placement and OS category settings are not yet verified.
