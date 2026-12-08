@@ -36,3 +36,5 @@ The idle eye scheduler runs on the existing draw clock, with no new background s
 
 ## Main limitations
 Overlay cannot render above status bar/IME or override protected apps and critical system surfaces. Blur enablement and refresh rate depend on GPU/display/system policy. Battery-saver and reduced-motion pathways must remain legible without shaders. No accessibility privilege or capture permission is used by this milestone.
+
+The 14-upgrade implementation gates and native-only restrictions are tracked in [VISUAL_ENGINE.md](VISUAL_ENGINE.md).

@@ -24,3 +24,5 @@
 | Remaining studios | Pending | Animation, Blur, Position, Quick Settings, Notification, Live Activity, Music, Charging, Sticker, Privacy and Performance, and deeper implementations within existing character settings |
 | PNG, wallpaper sync, rings and Glyph | Pending / conditional | Use photo picker, local decode, platform wallpaper colour where exposed; Glyph depends on supported Nothing APIs and device |
 | Release signing / validation | Pending | A debug APK is not a production release |
+
+For the per-feature status of all 14 additive visual upgrades, see [VISUAL_ENGINE.md](VISUAL_ENGINE.md).

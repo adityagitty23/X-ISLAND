@@ -28,3 +28,5 @@ Windows: `gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug`.
 The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. See [device testing](DEVICE_TESTING.md), [development plan](DEVELOPMENT_PLAN.md), [architecture](ARCHITECTURE.md), [permissions](PERMISSIONS.md), [progress](PROGRESS.md), and [changelog](CHANGELOG.md).
 
 [Original island branch](https://github.com/adityagitty23/X-ISLAND/tree/codex/android-foundation) remains separately available. [Legacy master spec](docs/MASTER_SPEC.md) records the original design; the [pet product scope](docs/PET_SPEC.md) and approved pet animation registry supersede conflicting island-specific presentation and gestures.
+
+See [Advanced Visual Engine](VISUAL_ENGINE.md) for the 14 approved upgrades and their implementation status.

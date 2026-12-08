@@ -52,3 +52,5 @@ Collect the Nothing OS version and which step failed if reporting a bug. If usef
 2. Select **Wink** manually and wait. The idle face should not cycle. A tap, charging state, or allowed app notification should still produce its real reaction. Re-enable Auto and toggle Reduce motion to check that autonomous transitions stop.
 3. Compare Nothing OS (dot-matrix), Paper Comic (paper fibers), Pastel Jelly (soft gloss), and Anime (hard shade edge and sparkle), then compare the three glass finishes. Check both the pet body and expanded panel. AMOLED and Minimal Mono are deliberately restrained.
 4. Mix a dark body with a light-theme eye style and a colored panel with differently themed tiles. Check that the eye marks and controls are still readable, including on a light wallpaper. No full-screen refraction is simulated.
+
+The visual acceptance gates for future device builds are listed in [VISUAL_ENGINE.md](VISUAL_ENGINE.md).

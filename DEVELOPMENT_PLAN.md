@@ -23,3 +23,7 @@ Repository baseline: `62d6b7c` from `codex/android-foundation`; work on `codex/p
 - Any data source must pass privacy and failure-path tests before use. Prefer local sources; no mandatory service. If a provider or credential is needed, defer only that integration and describe what is needed.
 - Do not show a preset in the runtime selection menu until that preset is bound to real signals and has a renderer. Mark tested regions separately from device-dependent or restricted behavior.
 - Progress gates determine delivery; the first APK is for focused validation, not an estimate for final release.
+
+## Additive visual update
+
+[VISUAL_ENGINE.md](VISUAL_ENGINE.md) maps the 14 approved visual upgrades onto this roadmap. Prioritize screen-wake and notification reliability, then autonomous expressions, before layering in broader effects. This does not discard original milestones or require restarting development.

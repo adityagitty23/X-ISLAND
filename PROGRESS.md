@@ -31,3 +31,7 @@ Next separate milestone: supported reply actions surfaced by WhatsApp through An
 Responded to device feedback that idle eyes stayed fixed and themes lacked their own materials. Added Auto idle eyes while retaining the manual selector, smooth idle changes, motion preferences, and supported real event reactions. Shipped first-pass procedural body and panel materials across nine themes, independent tile material, and safer contrast when mixing eye and body palettes. Notifications behave like alpha03; in-pet WhatsApp replies and deeper customization are still pending.
 
 Assemble, lint and 32 unit tests passed. The seven new tests cover idle/override behavior, transition boundaries, a settings migration, finish selection, and all 81 base body/eye palette pairs. The APK package/version, signer continuity and 16 KB ZIP alignment were verified. On-device visual review and performance verification are pending.
+
+## Visual specification review
+
+Recorded all 14 approved additions and mapped them against alpha04. Stability, real notification delivery and autonomous expressions are the first priorities. The separate 14-feature matrix distinguishes partial implementation from pending work and physical-device verification. This documentation revision does not change the latest APK.

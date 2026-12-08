@@ -1,0 +1,33 @@
+# X-ISLAND Pet: Advanced Visual Engine
+
+The 14 approved visual improvements are **additive**. Keep the nine themes, 12 shapes, 15 eyes, eight body movements, 178 activity/transition presets, original activity feature scope, and Hybrid Customization Studio. Preserve working behavior on the existing pet branch. The rendered Android app, not the design preview, determines implementation status.
+
+## What alpha04 actually does
+
+Built and signed; 32 unit tests and Android lint passed. Alpha04 includes the wake-recovery path, opt-in notification popups without changing the Android originals, deterministic Auto idle eyes, and the first theme-specific native finishes for pet, panel, tiles, and popups. Actual lock/unlock, notification delivery, and visual results still require Nothing Phone (2) verification.
+
+| # | Approved upgrade | Alpha04 status and acceptance gate |
+|---|---|---|
+| 1 | Adaptive lighting | **Partial.** Theme-specific local highlights exist. Add adjustable direction, intensity, softness and reflections, with independent surface/accessory/bubble controls and optional public wallpaper colors. No continuous screen capture. |
+| 2 | Dynamic gradient body | **Partial.** Presets use static theme gradients. Add solid, dual and multistop linear/radial/animated modes, direction, speed and intensity. Use real artwork, charging or activity cues for optional blending without jumps. |
+| 3 | Independent facial layers | **Partial.** Native face rendering and eye transitions exist. Give left/right eyes, pupils/irises, brows, eyelashes, mouth, cheeks, highlights and emotional effects independent tracks; keep them aligned during body deformation. |
+| 4 | Organic speech bubbles | **Partial.** There is one animated bounded notification popup. Add organic pet-to-bubble shape emergence, elastic entry/exit, curvature, padding and typography controls; use it for supported replies and activity information. |
+| 5 | Liquid connections | **Pending.** Add optional native curves or optimized shaders for merge/separate transitions; thickness, elasticity and viscosity must be adjustable independently. |
+| 6 | Animated typography | **Pending.** Current timer and battery text reflect real data but do not have a dedicated type system. Add stable-width animated digits to clocks, battery, transfer progress and real scores, and configurable font/size/weight/color. |
+| 7 | Micro-particles | **Pending.** Reusable particles for hearts, stars, sparks, energy, notes, rain, confetti, anime emotions and completion. Expose count, size, speed, lifetime, color, opacity and intensity; verify idle battery cost. |
+| 8 | Adaptive contrast | **Partial.** The 81 base body/eye theme pairs are checked, and unreadable eye ink is corrected against the base pigment. Add a manual mode and safe outline/text/highlight adaptation where reliable background information is available; do not capture other apps' screens. |
+| 9 | Automatic accessories | **Pending.** Accessories such as headphones, sleeping cap, gaming visor, rain umbrella, study glasses, charge symbol, travel and sports items need real state or an explicit profile. Add independent position, scale, rotation, color, opacity and visibility. Rotation applies to accessories only; the pet never flips or spins. |
+| 10 | Ambient rear glow | **Partial.** An optional centered silhouette back shadow exists. Add glow color, radius, spread, intensity, animation and activity reaction separately. No ground shadow, bottom shadow or platform. |
+| 11 | Autonomous expressions | **Partial; high priority.** Auto and fixed-eye options, idle crossfades, breathing, and existing real event overrides are in alpha04. Add randomized blink and cue intervals, gaze/looking around, richer independent expressions, and frequency/intensity/transition controls; resume idle after the activity. Proposed personality options: Calm, Playful, Curious, Energetic, Sleepy and Minimal. |
+| 12 | Advanced material layering | **Partial.** First-pass paper, jelly, frosted/liquid/hybrid glass, AMOLED, dot matrix, mono and anime finishes plus independent theme selection. Add layer opacity, blend, lighting, border and reflection controls, pearlescence and user PNG textures; integrate with saved Hybrid presets. |
+| 13 | Edge-aware expansion | **Partial.** Existing safe insets, cutout avoidance, orientation positions and adaptive panel layout. Test keyboard and small available space, never change the saved idle position when repositioning a panel, keep controls on-screen and prefer downward expansion when it fits. |
+| 14 | Custom icon materials | **Pending.** Per-icon geometry stays original and visually consistent. Add normal/active materials, gradients, alpha, matte/glass/paper textures, size, outlines, glow and state transitions; do not redistribute proprietary icon assets. |
+
+All 14 should integrate with Hybrid Studio over time: independent components and layers, per-app/per-activity styles, simultaneous and sequential timeline tracks, entry/active/exit transitions, live preview, saved presets, undo/redo, component reset and import/export.
+
+## Implementation order
+
+1. **Stability first.** Verify the overlay through wake, unlock, rotation, permission changes and supported reboot restore; then validate actual event delivery and offline privacy. Only add WhatsApp actions when the original notification exposes a supported reply action. Keep the original in Android's shade.
+2. **Core visual behavior.** Stabilize autonomous facial expressions and real activity overrides; bring material, contrast and panel placement improvements in incrementally with measured cost.
+3. **Advanced capabilities.** Add the rest of the renderer, live activities, timeline authoring, customization and the complete animation registry on top of those foundations. Keep 120 Hz an instrumented device target, not a release claim.
+4. **Every code milestone.** Build, test, lint, update the matrix/changelog and ship a signed installable test APK. A documentation-only revision is not a new APK. Continue independent work without waiting for feedback; report Android restrictions and device-only verification separately.

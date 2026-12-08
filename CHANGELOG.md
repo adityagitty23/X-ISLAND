@@ -43,3 +43,7 @@
 - First native build: foreground overlay, fit controls, five palettes and six shapes.
 - Added countdown/stopwatch, real battery state and a compact quick-controls panel.
 - Added local timer and display anchor tests.
+
+## Planning update after alpha04 (no APK change)
+
+- Record and track the 14 approved advanced visual upgrades without changing the existing release scope or device status.
