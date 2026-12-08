@@ -52,7 +52,8 @@ internal data class PetAppearance(
     val reduceMotion: Boolean = false,
     val shortcut: PetShortcut = PetShortcut.SETTINGS,
     val restoreAfterRestart: Boolean = false,
-    val autoExpressions: Boolean = true
+    val autoExpressions: Boolean = true,
+    val quickTileLabels: Boolean = true
 )
 internal data class PetAnchor(val x: Float, val y: Float) {
     companion object { val Default = PetAnchor(.5f, 0f) }

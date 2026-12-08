@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-pet-alpha05
+
+- Replace the eight text-only Mini Quick Settings controls with icon-first tiles drawn for X-ISLAND, and an icon for the active-activity shortcut.
+- Keep every control wired to its existing real action without displaying fabricated device states.
+- Add a saved Quick Panel labels toggle. Icons keep their spoken action names with captions on or off. Tight layouts can use fewer columns and scroll.
+- Icon and tile colors use the selected theme, with a contrast fallback. Custom per-icon materials and active-state animation remain pending.
+
 ## 0.2.0-pet-alpha04
 
 - Add Auto idle expressions, with smooth blink, curiosity, smile, wink and sleepy changes. Preserve previously selected manual eye styles.

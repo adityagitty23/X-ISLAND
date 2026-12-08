@@ -95,6 +95,7 @@ internal fun PetDashboard(overlayAllowed: Boolean, notificationAccess: Boolean,
                     Selector("Tiles", a.tiles?.label ?: "Match panel", listOf("Match panel") + names) {
                         update(a.copy(tiles = PetTheme.entries.getOrNull(it - 1)))
                     }
+                    Toggle("Quick Panel labels", a.quickTileLabels) { update(a.copy(quickTileLabels = it)) }
                     Text("Finishing touches", style = MaterialTheme.typography.titleLarge)
                     Toggle("Pet outline", a.outline != null) {
                         update(a.copy(outline = if (it) parseOutline(hex) ?: 0xFF493B37.toInt() else null))

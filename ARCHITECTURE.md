@@ -22,6 +22,10 @@ The Canvas selects from nine native material finishes. Shared drawable code appl
 
 The idle eye scheduler runs on the existing draw clock, with no new background service. Auto mode blends between short idle eye cues. A manual selection fixes the idle expression; existing tap and real activity reactions still override idle. Reduced Motion disables autonomous cycling and blending without hiding real activity states.
 
+## Quick Panel controls
+
+Each control is modeled as an action, custom 24-unit Canvas glyph, short caption, and spoken action name. The icon tile is a clickable, focusable native element. Captions are independent of accessibility and can be disabled; the tile's actual Android intent or local action is unchanged. Density, available panel width and font scale determine the number of columns on render. Colors follow the selected tile material with contrast correction.
+
 ## Notification foundation
 
 `PetNotificationListener` is enabled only through Android's Notification access settings. `PetAlertSettings` keeps authorization, app selection and the optional text-preview choice separate from appearance. Only newly posted events from selected apps in the current user profile are eligible while the overlay is running and unlocked. Content extraction happens after eligibility and only when explicitly enabled. The feed contains one short-lived in-memory presentation and never fetches notification history, calls cancellation APIs, or stores raw notifications. A compact, secure, non-modal popup window renders native text adjacent to the pet and respects the safe area. Screen-off, expiry, removal, dismissal and permission disconnect clear its state. No content capture, DND modification, network transport or RemoteInput yet.

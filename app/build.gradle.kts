@@ -11,8 +11,8 @@ android {
         applicationId = "com.xisland.pet"
         minSdk = 33
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.2.0-pet-alpha04"
+        versionCode = 5
+        versionName = "0.2.0-pet-alpha05"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

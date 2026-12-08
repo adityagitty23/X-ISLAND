@@ -54,3 +54,11 @@ Collect the Nothing OS version and which step failed if reporting a bug. If usef
 4. Mix a dark body with a light-theme eye style and a colored panel with differently themed tiles. Check that the eye marks and controls are still readable, including on a light wallpaper. No full-screen refraction is simulated.
 
 The visual acceptance gates for future device builds are listed in [VISUAL_ENGINE.md](VISUAL_ENGINE.md).
+
+
+## Alpha05 Quick Panel check
+
+1. Install the update, start the pet if needed, and hold it while idle. On a typical display, verify eight icon tiles in two rows: Internet, Bluetooth, Torch, Display, Volume, Timer, Stopwatch and Studio.
+2. Turn off **Quick Panel labels** in Pet Studio, then re-open the panel. Only the glyphs should remain visible. With TalkBack enabled, each tile should still announce its action.
+3. Check that Internet, Bluetooth, Display and Volume open Android controls; flashlight uses the existing permission path; Timer and Stopwatch start actual local activities; Studio opens the pet app.
+4. With large text or a narrow panel, re-open Quick Settings and scroll if necessary. The controls should remain reachable. Switch the tile theme and check icon and caption legibility.

@@ -35,3 +35,9 @@ Assemble, lint and 32 unit tests passed. The seven new tests cover idle/override
 ## Visual specification review
 
 Recorded all 14 approved additions and mapped them against alpha04. Stability, real notification delivery and autonomous expressions are the first priorities. The separate 14-feature matrix distinguishes partial implementation from pending work and physical-device verification. This documentation revision does not change the latest APK.
+
+## Alpha05 icon-first Quick Panel
+
+Replaced the text-only Quick Panel with eight project-drawn glyphs for existing actions, an activity shortcut icon, and optional captions. The icons use the tile theme and retain an accessible action name in both display modes. Layout changes its column count for compact widths and large font sizes when the panel opens. No new controls or fake states.
+
+Assemble, Android lint, and 36 unit tests passed. The APK version, matching signer and 16 KB alignment were verified. Actual interaction and TalkBack testing on Nothing Phone (2) are still pending. Notification behavior is unchanged in this APK.

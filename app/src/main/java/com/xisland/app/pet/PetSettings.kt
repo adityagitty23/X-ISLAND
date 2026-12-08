@@ -29,7 +29,8 @@ internal object PetSettings {
             reduceMotion = p.getBoolean("reduce", false),
             shortcut = get<PetShortcut>(p.getString("shortcut", null)) ?: PetShortcut.SETTINGS,
             restoreAfterRestart = p.getBoolean("restoreAfterRestart", false),
-            autoExpressions = p.getBoolean("autoExpressions", autoEyesMigration(p.getString("expression", null)))
+            autoExpressions = p.getBoolean("autoExpressions", autoEyesMigration(p.getString("expression", null))),
+            quickTileLabels = p.getBoolean("quickTileLabels", true)
         )
         initialized = true
     }
@@ -45,6 +46,7 @@ internal object PetSettings {
             .putBoolean("blur", value.blurBehind).putBoolean("reduce", value.reduceMotion)
             .putBoolean("restoreAfterRestart", value.restoreAfterRestart)
             .putBoolean("autoExpressions", value.autoExpressions)
+            .putBoolean("quickTileLabels", value.quickTileLabels)
         if (value.outline == null) editor.remove("outline") else editor.putInt("outline", value.outline)
         editor.apply()
     }

@@ -4,10 +4,13 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.hardware.display.DisplayManager
 import android.os.SystemClock
+import android.text.TextUtils
 import android.view.Display
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -565,9 +568,63 @@ internal class PetWindow(
         })
     }
 
-    private fun control(action: TileAction, text: String = action.label) = button(text) {
-        command(action)
-        if (action != TileAction.TIMER && action != TileAction.STOPWATCH) setExpanded(false)
+    private fun quickTile(glyph: QuickGlyph, caption: String, spoken: String, click: () -> Unit): View {
+        val theme = appearance.tiles ?: appearance.panel
+        val ink = readableInk(theme.panelInk.toInt(), theme.tile.toInt())
+        val showLabels = appearance.quickTileLabels
+        val symbolSize = dp(if (showLabels) 25 else 28)
+        return object : LinearLayout(wc) {
+            override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
+        }.apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            isFocusable = true
+            contentDescription = spoken
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            background = RippleDrawable(ColorStateList.valueOf((ink and 0xFFFFFF) or 0x24000000),
+                PetSurfaceDrawable(wc, theme, 16, tile = true), null)
+            addView(QuickPanelIcon(wc, glyph, ink), LinearLayout.LayoutParams(symbolSize, symbolSize))
+            if (showLabels) {
+                addView(TextView(wc).apply {
+                    text = caption
+                    textSize = 11f
+                    setTextColor(ink)
+                    gravity = Gravity.CENTER
+                    isSingleLine = true
+                    ellipsize = TextUtils.TruncateAt.END
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    setPadding(dp(3), dp(3), dp(3), 0)
+                }, LinearLayout.LayoutParams(-1, -2))
+            }
+            setOnClickListener { click() }
+        }
+    }
+
+    private fun quickGrid() {
+        val g = geometry()
+        val maxPanel = dp(if (g.wide) 310 else 350)
+        val available = minOf(g.right - g.left, maxPanel) - dp(24)
+        val display = wc.resources.displayMetrics
+        val fontScale = wc.resources.configuration.fontScale
+        val columns = quickTileColumns(available / display.density, fontScale, appearance.quickTileLabels)
+        val tileHeight = dp(if (!appearance.quickTileLabels) 57 else if (fontScale >= 1.5f) 74 else 66)
+        for (group in quickTiles.chunked(columns)) {
+            val gridRow = LinearLayout(wc).apply { orientation = LinearLayout.HORIZONTAL }
+            for (i in 0 until columns) {
+                val spec = group.getOrNull(i)
+                val tile = if (spec == null) View(wc) else quickTile(spec.glyph, spec.caption, spec.spoken) {
+                    command(spec.action)
+                    if (spec.action == TileAction.TIMER || spec.action == TileAction.STOPWATCH) {
+                        page = 0
+                        populatePanel()
+                    } else setExpanded(false)
+                }
+                gridRow.addView(tile, LinearLayout.LayoutParams(0, tileHeight, 1f).apply {
+                    setMargins(dp(3), dp(3), dp(3), dp(3))
+                })
+            }
+            card.addView(gridRow)
+        }
     }
 
     private fun populatePanel() {
@@ -586,11 +643,11 @@ internal class PetWindow(
             row(button("Quick Settings") { page = 1; populatePanel() })
         } else {
             card.addView(label("Mini Quick Settings", 17f))
-            row(control(TileAction.INTERNET), control(TileAction.BLUETOOTH), control(TileAction.FLASHLIGHT, "Flashlight"))
-            row(control(TileAction.DISPLAY), control(TileAction.VOLUME), control(TileAction.SETTINGS, "Pet Studio"))
-            row(button("1-min timer") { command(TileAction.TIMER); page = 0; populatePanel() },
-                button("Stopwatch") { command(TileAction.STOPWATCH); page = 0; populatePanel() })
-            if (active) row(button("Current activity") { page = 0; populatePanel() })
+            quickGrid()
+            if (active) card.addView(
+                quickTile(QuickGlyph.ACTIVITY, "Activity", "Show current activity") { page = 0; populatePanel() },
+                LinearLayout.LayoutParams(-1, dp(55)).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) }
+            )
         }
         updateReadouts()
     }

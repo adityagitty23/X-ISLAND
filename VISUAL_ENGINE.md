@@ -2,11 +2,11 @@
 
 The 14 approved visual improvements are **additive**. Keep the nine themes, 12 shapes, 15 eyes, eight body movements, 178 activity/transition presets, original activity feature scope, and Hybrid Customization Studio. Preserve working behavior on the existing pet branch. The rendered Android app, not the design preview, determines implementation status.
 
-## What alpha04 actually does
+## What the current alpha actually does
 
-Built and signed; 32 unit tests and Android lint passed. Alpha04 includes the wake-recovery path, opt-in notification popups without changing the Android originals, deterministic Auto idle eyes, and the first theme-specific native finishes for pet, panel, tiles, and popups. Actual lock/unlock, notification delivery, and visual results still require Nothing Phone (2) verification.
+Built and signed; 32 unit tests and Android lint passed. Alpha04 includes the wake-recovery path, opt-in notification popups without changing the Android originals, deterministic Auto idle eyes, and the first theme-specific native finishes for pet, panel, tiles, and popups. Alpha05 adds the original Quick Panel icon baseline. Actual lock/unlock, notification delivery, and visual results still require Nothing Phone (2) verification.
 
-| # | Approved upgrade | Alpha04 status and acceptance gate |
+| # | Approved upgrade | Status and acceptance gate |
 |---|---|---|
 | 1 | Adaptive lighting | **Partial.** Theme-specific local highlights exist. Add adjustable direction, intensity, softness and reflections, with independent surface/accessory/bubble controls and optional public wallpaper colors. No continuous screen capture. |
 | 2 | Dynamic gradient body | **Partial.** Presets use static theme gradients. Add solid, dual and multistop linear/radial/animated modes, direction, speed and intensity. Use real artwork, charging or activity cues for optional blending without jumps. |
@@ -21,7 +21,7 @@ Built and signed; 32 unit tests and Android lint passed. Alpha04 includes the wa
 | 11 | Autonomous expressions | **Partial; high priority.** Auto and fixed-eye options, idle crossfades, breathing, and existing real event overrides are in alpha04. Add randomized blink and cue intervals, gaze/looking around, richer independent expressions, and frequency/intensity/transition controls; resume idle after the activity. Proposed personality options: Calm, Playful, Curious, Energetic, Sleepy and Minimal. |
 | 12 | Advanced material layering | **Partial.** First-pass paper, jelly, frosted/liquid/hybrid glass, AMOLED, dot matrix, mono and anime finishes plus independent theme selection. Add layer opacity, blend, lighting, border and reflection controls, pearlescence and user PNG textures; integrate with saved Hybrid presets. |
 | 13 | Edge-aware expansion | **Partial.** Existing safe insets, cutout avoidance, orientation positions and adaptive panel layout. Test keyboard and small available space, never change the saved idle position when repositioning a panel, keep controls on-screen and prefer downward expansion when it fits. |
-| 14 | Custom icon materials | **Pending.** Per-icon geometry stays original and visually consistent. Add normal/active materials, gradients, alpha, matte/glass/paper textures, size, outlines, glow and state transitions; do not redistribute proprietary icon assets. |
+| 14 | Custom icon materials | **Partial.** Eight native Quick Panel glyphs now use the chosen tile theme; captions are optional and action names remain accessible. Independent icon materials, gradients, alpha, size, outlines, glow, active/inactive customization and state transitions are pending. Do not redistribute proprietary icon assets. |
 
 All 14 should integrate with Hybrid Studio over time: independent components and layers, per-app/per-activity styles, simultaneous and sequential timeline tracks, entry/active/exit transitions, live preview, saved presets, undo/redo, component reset and import/export.
 
