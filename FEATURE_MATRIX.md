@@ -1,17 +1,25 @@
 # Feature matrix
 
-| Capability | Alpha status |
-|---|---|
-| Android app, Compose dashboard, Gradle wrapper | Implemented; compilation is not device validation. |
-| Cutout anchor math, countdown and stopwatch math | Covered by local JVM tests. |
-| Foreground overlay, calibration, gesture hit boxes | Implemented; validate on Nothing Phone (2). |
-| Rotation and lock behavior | Implemented as hide/re-show; target-device test pending. |
-| Countdown alerts | Implemented while overlay service is alive; not a guaranteed lock/sleep or process-death alarm. |
-| Charging state, battery reading | Implemented from system events; device test pending. |
-| Five palettes, six native shapes, hybrid accent | Initial implementation; complete materials and per-element editor pending. |
-| Compact-to-expanded motion | First transition only; complete 49-motion set pending. |
-| Quick controls | Partial: four system surfaces, torch, one-minute timer, stopwatch, app settings. |
-| Wi-Fi/Bluetooth protected toggles | Open system UI; no bypass or false success claims. |
-| Music, calls, notification integrations | Pending. No notification-listener permission is requested by this build. |
-| Multi-activity, Glyph, wallpaper, pets, stickers, customization studios | Pending. |
-| Full settings navigation, accessibility semantics for Canvas tiles, release signing | Pending. |
+**Implemented** means wired to a real local data source or action. **Partial** means only the named portion exists. **Pending** means not in this APK. **Restricted** means a documented Android limit applies; remaining supported paths are tracked separately. See [PROGRESS](PROGRESS.md) for actual executed checks and [DEVICE_TESTING](DEVICE_TESTING.md) for unverified physical-device behavior.
+
+| Area | Status | Current behavior / remaining condition |
+|---|---|---|
+| User-controlled overlay | Implemented | Foreground service, notification stop action, hides on screen off/lock, safe bounds |
+| Shapes, eyes, motion | Implemented | 12 body paths, 15 eye styles, eight selectable moves, no flips/spins/bottom shadows; advanced expression sequencing pending |
+| Portrait and landscape | Implemented, device verification pending | Separate normalized positions and adaptive panel placement |
+| Gestures | Implemented, device verification pending | Single, configurable double, triple-unlock, edit-only drag, outside save/close, hold, page swipe for available active/tools pages |
+| Themes and character customization | Partial | Nine base palettes, independent body/eye/panel/tile mix, outline hex, optional back shadow, size and reduced motion; full theme-specific textures/materials and independent tokens for all components pending |
+| Hybrid Studio | Partial | Instant component mix saved locally; timeline, keyframes, tracks, variants, ordering, saved collections, import/export pending |
+| Expansion, blur and motion | Partial / restricted | Interruptible spring panel and cross-window blur with dim fallback implemented; no claim of all 18 expansion presets or 120 Hz hardware validation. Cannot blur status bar icons from application overlay |
+| Mini Quick Settings | Partial | Internet, Bluetooth, Display and Volume open Android controls. Flashlight uses CameraManager after grant. Settings/timer/stopwatch real; advanced tiles, live sliders, layouts and original custom icon set pending |
+| Timer/stopwatch/charging | Partial | Foreground local single clock, start/pause/resume/clear, timer completion notification if allowed, actual battery/charging status; laps, multi-timer, exact wake alerts and full charging modes pending |
+| Notification popups | Pending / restricted | Listener, pet banner and allowed reveal pending; X-ISLAND must never dismiss the shade item to replace a popup. User's per-app/channel controls are a supported path where available |
+| WhatsApp reply | Pending / conditional | Requires explicit user send and real app-supplied free-form RemoteInput; Android redaction still applies |
+| Video/gaming and selected apps | Pending / restricted | Only hide when locally verified by a supported signal; no blanket video detection claim |
+| Music, calls, Bluetooth and earbuds | Pending / restricted | Capability-driven media/call/device events; no simulated data or unauthorized controls |
+| Navigation, downloads/uploads and screen recording indicators | Pending / restricted | Derive only from supported activity sources; use indeterminate progress when real percentage unavailable |
+| Multi-activity, smart live activities | Pending | Priority queue; sports, weather, travel, deliveries, calendar, fitness and device monitors need separate sources and tests |
+| Animation registry | Recorded, runtime pending | 178 approved names, none marked fully implemented; base character motions are separate |
+| Remaining studios | Pending | Animation, Blur, Position, Quick Settings, Notification, Live Activity, Music, Charging, Sticker, Privacy and Performance, and deeper implementations within existing character settings |
+| PNG, wallpaper sync, rings and Glyph | Pending / conditional | Use photo picker, local decode, platform wallpaper colour where exposed; Glyph depends on supported Nothing APIs and device |
+| Release signing / validation | Pending | A debug APK is not a production release |

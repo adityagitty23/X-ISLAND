@@ -10,7 +10,6 @@ import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.os.*
 import android.provider.Settings
-import android.view.WindowManager
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -18,11 +17,13 @@ import androidx.core.content.ContextCompat
 import com.xisland.app.MainActivity
 import com.xisland.app.R
 import com.xisland.app.core.*
+import com.xisland.app.pet.PetSettings
+import com.xisland.app.pet.PetWindow
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectLatest
 
 class IslandService : Service() {
-    private lateinit var overlay: IslandWindow
+    private lateinit var overlay: PetWindow
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val handler = Handler(Looper.getMainLooper())
     private var receiverRegistered = false
@@ -62,9 +63,10 @@ class IslandService : Service() {
     override fun onCreate() {
         super.onCreate()
         IslandStore.load(applicationContext)
-        overlay = IslandWindow(this, { openApp() }, ::runControl, ::overlayFailed)
+        PetSettings.load(applicationContext)
+        overlay = PetWindow(this, ::runControl, ::overlayFailed)
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel("island_active", "Island status", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel("island_active", "Pet status", NotificationManager.IMPORTANCE_LOW))
         nm.createNotificationChannel(NotificationChannel("island_timer", "Timer finished", NotificationManager.IMPORTANCE_HIGH))
     }
 
@@ -77,7 +79,7 @@ class IslandService : Service() {
             .setSmallIcon(R.drawable.ic_status).setContentTitle("X-ISLAND is on")
             .setContentText("Tap to open settings or stop the overlay.")
             .setContentIntent(openIntent()).setOngoing(true).setOnlyAlertOnce(true)
-            .addAction(0, "Stop island", PendingIntent.getService(this, 1,
+            .addAction(0, "Stop pet", PendingIntent.getService(this, 1,
                 Intent(this, IslandService::class.java).setAction("com.xisland.app.STOP"),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build()
         try {
@@ -103,7 +105,7 @@ class IslandService : Service() {
         receiverRegistered = true
         IslandStore.setOverlay(true)
         job = scope.launch {
-            launch { IslandStore.config.collect { overlay.config = it; applyVisibility(); repaint() } }
+            launch { PetSettings.appearance.collect { overlay.appearance = it; applyVisibility(); repaint() } }
             launch {
                 IslandStore.clock.collectLatest { clock ->
                     if (clock != completed && clock?.done(SystemClock.elapsedRealtime()) != true) completed = null
@@ -142,8 +144,7 @@ class IslandService : Service() {
         }
         val screenOn = getSystemService(PowerManager::class.java).isInteractive
         val locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked
-        val portrait = resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
-        if (screenOn && !locked && portrait) overlay.show() else overlay.hide()
+        if (screenOn && !locked) overlay.show() else overlay.hide()
     }
 
     private fun repaint(now: Long = SystemClock.elapsedRealtime()) {
@@ -216,7 +217,7 @@ class IslandService : Service() {
     private fun show(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
 
     private fun overlayFailed() {
-        show("Android didn’t allow the island window.")
+        show("Android didn’t allow the pet window.")
         stopSelf()
     }
 

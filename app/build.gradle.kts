@@ -8,11 +8,11 @@ android {
     compileSdk = 36
     buildToolsVersion = "36.0.0"
     defaultConfig {
-        applicationId = "com.xisland.app"
+        applicationId = "com.xisland.pet"
         minSdk = 33
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1.0-alpha02"
+        versionCode = 1
+        versionName = "0.2.0-pet-alpha01"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -20,6 +20,15 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    buildTypes {
+        getByName("debug") {
+            // Keep the direct-install debug APK small enough to share on phones.
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+    }
 }
 dependencies {
     implementation("androidx.core:core-ktx:1.16.0")

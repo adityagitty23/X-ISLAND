@@ -17,7 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.xisland.app.core.IslandStore
 import com.xisland.app.overlay.IslandService
-import com.xisland.app.ui.IslandDashboard
+import com.xisland.app.pet.PetDashboard
+import com.xisland.app.pet.PetSettings
 
 class MainActivity : ComponentActivity() {
     private var overlayAllowed by mutableStateOf(false)
@@ -27,7 +28,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private val torchRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) Toast.makeText(this, "Flashlight access granted. Tap the island control again.", Toast.LENGTH_LONG).show()
+        if (granted) Toast.makeText(this, "Flashlight access granted. Tap the pet control again.", Toast.LENGTH_LONG).show()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -47,9 +48,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         IslandStore.load(applicationContext)
+        PetSettings.load(applicationContext)
         handleTorchIntent(intent)
         setContent {
-            IslandDashboard(
+            PetDashboard(
                 overlayAllowed = overlayAllowed,
                 setOverlay = { enabled ->
                     when {
@@ -63,7 +65,7 @@ class MainActivity : ComponentActivity() {
                         else -> startOverlay()
                     }
                 },
-                update = { IslandStore.set(applicationContext, it) }
+                update = { PetSettings.save(applicationContext, it) }
             )
         }
     }

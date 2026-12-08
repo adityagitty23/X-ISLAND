@@ -1,12 +1,13 @@
 # Progress
 
-## 0.1.0-alpha01
+- Retrieved the approved pet specification and all 178 preset names from the design discussion, including all 16 downloads/progress entries from the approved gallery. No missing preset names.
+- Kept the original `main` and `codex/android-foundation` histories as separate baselines.
+- Created native character rendering, configuration UI, floating window, basic gestures, activity panels, and the orientation/persistence layer. Reused real battery, clock, torch and Android control code. Shader shading and Android system blur are intentionally separate.
+- Device-test verdict remains pending for Nothing Phone (2). The release cannot be called complete until hardware and permission tests pass.
+- Next gates: first device-test round, then notification foundation with preservation of originals, live event adapter architecture and supported reply path. See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the remaining release work.
 
-- Initial native Kotlin/Compose project and Canvas overlay.
-- Actual Android overlay permission and foreground service. The island hides in landscape and on the lock screen.
-- Cutout measurement with fallback, saved calibration, five original palette presets, six shape choices and mix-and-match accent.
-- In-memory countdown/stopwatch based on elapsed real time, pause/resume, foreground countdown notification, and live plugged-in and battery reads.
-- Long-press quick controls. Internet, Bluetooth, display and volume open real Android surfaces. Torch uses the camera flash when supported and permission is granted.
-- Evaluation version: not the 49-motion or 28-screen release. Work remaining is tracked in the feature matrix.
-- The debug APK compiled and its signature verified. Four JVM unit tests and Android lint passed.
-- This foundation is staged separately from `main`. Physical Phone (2) overlay testing is still pending.
+## Alpha01 automated checks
+
+- :app:assembleDebug, :app:testDebugUnitTest (15 passed) and :app:lintDebug passed.
+- Verified the APK signature, Android 16 target, and 16 KB ZIP alignment.
+- This debug-signed device artifact is size-optimized and not debuggable. A physical install and test remain pending.

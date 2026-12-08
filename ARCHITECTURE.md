@@ -1,8 +1,26 @@
-# Architecture
+# Native architecture
 
-- `core`: testable clock math, display anchor calculations, appearance data, local preferences and StateFlow.
-- `ui`: Compose settings, preview, calibration and clock controls.
-- `overlay`: foreground lifecycle, display-scoped WindowManager, bounded Canvas and control/gesture dispatch.
-- Battery status uses a system broadcast. The clock uses elapsed realtime to avoid wall-clock changes. UI refresh work runs only while relevant; no remote services are used.
-- Android draws the status bar and protected windows above application overlays. No attempt is made to bypass OS restrictions or touch policies.
-- Initial presets combine a surface and independently chosen accent. The final V1.0 theme engine needs per-element styling, assets and import validation.
+## Active path in the first milestone
+
+```text
+Compose PetDashboard → PetSettings (StateFlow + private preferences) → PetCanvas/PetWindow
+Battery broadcast + monotonic IslandStore clock → IslandService → IslandSnapshot → PetWindow
+Touch/long press/swipe → PetWindow → window state / clock event / Android control
+```
+
+- Reuses the existing Gradle wrapper, min SDK 33/compile-target 36 setup, foreground-service lifecycle, notification stop action, clock math, Android settings intents and battery observation. The legacy palette, dashboard and island window remain in source for reference but do not render on the pet path.
+- `PetWindow`: user-enabled application overlay on the default display. Compact bounds are small, inset-safe, and do not intercept exterior touches. A full-screen surface exists only for edit/expansion and intercepts the intentional tap-outside gesture. Position is stored as fractions of safe bounds separately for portrait and landscape.
+- `PetCanvas`: original path silhouettes and independently rendered expressions, upright scale/translation-only motions, optional outline and silhouette shadow, AGSL material highlight (native local pet effect), solid Canvas fallback. AGSL is not a raw screen-capture or background-blur API.
+- `PetWindow` uses platform blur-behind only while expanded and enabled, with dim when unavailable. Animation keeps current progress when reversed. System windows above X-ISLAND are unaffected. Rendering runs at a lower idle pace; interaction invalidates on frames. Actual achieved refresh and battery cost need device measurement.
+- `PetSettings`: private preferences behind a StateFlow, no database needed for first milestone. A later migration can keep keys through a versioned DataStore profile; Room is intended for named timelines and preset collections. The debug package intentionally installs alongside the island APK, not as its update.
+
+## Staged interfaces
+
+1. Event adapters report real data and supported actions; adapters for notification, playback, calls, transport, provider and device state remain isolated by permission and platform.
+2. A reducer maintains independent activity actors and calculates priority/lifecycle, expiry and hide/reveal state without altering original notifications. Use monotonic time for elapsed activities and wall-clock time only where required by calendar/provider.
+3. Theme resolution combines profile, app/activity scope and component overrides. Resolve content style separately from geometry.
+4. Motion plans contain registry ID, keyframes, trigger, duration, delay, target track and reduced-motion behavior. Interruption springs preserve visible state; tracks include body, eyes, mouth, badge, card and background. Validate untrusted PNG and imported preset data before reading/drawing.
+5. Native drawing consumes typed snapshots; UI selection exposes actual availability. Keep permission escapes and Android-only integrations out of the motion engine.
+
+## Main limitations
+Overlay cannot render above status bar/IME or override protected apps and critical system surfaces. Blur enablement and refresh rate depend on GPU/display/system policy. Battery-saver and reduced-motion pathways must remain legible without shaders. No accessibility privilege or capture permission is used by this milestone.

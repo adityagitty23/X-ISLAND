@@ -8,8 +8,8 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
-    <application android:allowBackup="false" android:label="@string/app_name"
-        android:icon="@drawable/ic_island" android:theme="@style/Theme.XIsland"
+    <application android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:label="@string/app_name"
+        android:icon="@drawable/ic_pet" android:theme="@style/Theme.XIsland"
         android:supportsRtl="true">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>

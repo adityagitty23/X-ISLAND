@@ -1,8 +1,17 @@
-# Permissions and privacy
+# Permissions and platform boundaries
 
-- **Display over other apps:** required only for the island. Turn it off in app or system settings.
-- **Foreground service / special use:** maintains a user-enabled island and local timer.
-- **Notifications:** optional permission for the foreground status and a timer-finished alert.
-- **Camera:** requested when using the torch tile; this build never opens a preview or takes a photo.
-- No network, accessibility-service, notification-listener, phone-log or storage permission is requested.
-- Themes and calibration are saved on the device. Running clocks are not restored after process death.
+| Access | Used in this build | Purpose |
+|---|---|---|
+| Display over other apps (`SYSTEM_ALERT_WINDOW`) | Yes; off until granted | Show pet only after user starts it |
+| Foreground service / special use | Yes | User-enabled live pet; can be stopped from app and its notification |
+| Post notifications | Optional | Foreground service notification visibility in shade and timer-finished alert. If denied, the clock can still run but its alert is not posted |
+| Camera | Optional, requested only when flashlight is tapped | Control the torch through public CameraManager APIs; no capture |
+| Notification access | No, planned opt-in | Mirror only approved app content and invoke supported reply action explicitly |
+| Notification policy access | No | Do not enable broad DND merely to hide another app's popup; evaluate only opt-in policies |
+| Accessibility, storage, microphone, screen capture, internet | No | Not required by this build |
+
+Private settings stay on-device in this milestone. No analytics, network permission, mandatory account, or backend. Later notification handling must redact sensitive previews and avoid persisting bodies by default.
+
+- Android places [application overlays below the status bar and IME](https://developer.android.com/reference/android/view/WindowManager.LayoutParams#TYPE_APPLICATION_OVERLAY). [Blur-behind](https://developer.android.com/reference/android/view/Window.html#setBackgroundBlurRadius(int)) operates below the overlay and may be disabled by hardware or the OS. A dimming fallback does not blur pixels or status icons.
+- [Notification channel behavior](https://developer.android.com/design/ui/mobile/guides/home-screen/notifications) belongs to Android and the user. DND [suppression of peeking](https://developer.android.com/reference/android/app/NotificationManager.Policy#SUPPRESSED_EFFECT_PEEK) is a DND behavior, not permission to silently change another app's channel. Do not cancel originals. [Android redacts sensitive notification content](https://developer.android.com/about/versions/15/behavior-changes-all#security) regardless of mirroring preferences.
+- [Foreground-service rules](https://developer.android.com/develop/background-work/services/fgs/changes) restrict starting overlays from the background. Start from X-ISLAND's visible Activity; don't silently launch on boot.

@@ -1,26 +1,27 @@
-# X-ISLAND
+# X-ISLAND Pet
 
-Native Android Dynamic Island with hybrid themes and fluid animations.
+A native, root-free floating Android companion for Nothing Phone (2) on Android 16. The pet replaces the original island as the main character; the approved activity and control features remain in the release scope. No ads, subscription, sign-in or mandatory backend.
 
-A root-free, local-first Dynamic Island-inspired overlay for Nothing Phone (2).
-This repository holds the **0.1.0-alpha02 device-test build**, not the complete V1.0.
+## First device-test milestone
 
-### Install and test
+- Floating Canvas pet with a Compose studio, 12 shape paths, 15 eye styles and 8 body motions.
+- Nine base theme palettes; mix body, eye, panel and tile themes independently. Optional custom outline and soft back shadow.
+- Hold for Mini Quick Settings or the current activity. Triple tap to unlock dragging; tap outside to save. Set a double-tap shortcut in Pet Studio.
+- Local timer and stopwatch, charging/battery status, and controls that open Android panels or toggle the actual flashlight with consent.
+- Portrait/landscape geometry and independently saved positions; system blur behind the expanded panel when Android exposes it, with a dim fallback.
 
-1. Open the attached APK on your Android device. If Android prompts for permission to install from that source, allow it temporarily and turn that permission off again after installing.
-2. Open **X-ISLAND → Open overlay settings**, choose X-ISLAND, and allow drawing over other apps.
-3. Return to X-ISLAND and tap **Start island**. Grant notifications to see countdown alerts.
-4. Go home. Check the island around the camera and touch controls outside it. If the phone’s status bar takes the island’s touches, move the island slightly down with **Camera fit**.
-5. Long-press the idle island for quick controls. Try **1m timer**, return home, and check the countdown. See [the full device checklist](DEVICE_TESTING.md).
+This is a **test build**, not the finished X-ISLAND release. See [feature matrix](FEATURE_MATRIX.md) for availability and [animation registry](ANIMATION_REGISTRY.md) for approved presets. The test app ID `com.xisland.pet` installs separately from `com.xisland.app`. Stop the original island overlay before testing.
 
-### Build
+## Build
 
-Requirements: JDK 17, Android platforms;android-36 and build-tools;36.0.0. Set `ANDROID_HOME` or create an untracked `local.properties` using your SDK directory.
+Use JDK 17 and Android SDK 36 with Build Tools 36.0.0.
 
-```sh
+```bash
 ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. A debug signature is for sideload testing only. Builds from a different debug signing key may require uninstalling the prior build, which clears its local settings.
+Windows: `gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug`.
 
-See [progress](PROGRESS.md), [feature matrix](FEATURE_MATRIX.md), [permissions](PERMISSIONS.md) and the [V1.0 specification](docs/MASTER_SPEC.md).
+The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. See [device testing](DEVICE_TESTING.md), [development plan](DEVELOPMENT_PLAN.md), [architecture](ARCHITECTURE.md), [permissions](PERMISSIONS.md), [progress](PROGRESS.md), and [changelog](CHANGELOG.md).
+
+[Original island branch](https://github.com/adityagitty23/X-ISLAND/tree/codex/android-foundation) remains separately available. [Legacy master spec](docs/MASTER_SPEC.md) records the original design; the [pet product scope](docs/PET_SPEC.md) and approved pet animation registry supersede conflicting island-specific presentation and gestures.
