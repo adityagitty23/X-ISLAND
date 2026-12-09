@@ -91,14 +91,26 @@ internal data class PetAppearance(
     val blushIntensity: Int = 80,
     val chargingEnergyRing: Boolean = true,
     val lighting: PetLight = PetLight(),
+    val mochiMaterial: MochiMaterial = MochiMaterial.THEME,
 ) {
     val bubbleTheme: PetTheme get() = bubble ?: panel
     val coordinatedTheme: PetTheme?
-        get() = body.takeIf { it == panel && eyes == null && tiles == null && bubble == null }
+        get() = body.takeIf { mochiMaterial == MochiMaterial.THEME && it == panel && eyes == null && tiles == null && bubble == null }
 
     // A coordinated theme intentionally sets all linked surfaces but leaves user behavior alone.
     fun withCoordinatedTheme(theme: PetTheme) =
-        copy(body = theme, eyes = null, panel = theme, tiles = null, bubble = null)
+        copy(body = theme, eyes = null, panel = theme, tiles = null, bubble = null, mochiMaterial = MochiMaterial.THEME)
+
+    fun withMochiMaterial(material: MochiMaterial): PetAppearance {
+        if (material == MochiMaterial.THEME) return copy(mochiMaterial = material)
+        return copy(
+            mochiMaterial = material, shape = PetShape.MOCHI, motion = PetMotion.BREATHE,
+            eyes = null, eyeStyle = PetEyeStyle.KAWAII_SPARKLE, expression = PetEye.BLINK,
+            eyeSizePercent = 100, eyeSpacingPercent = 100, cheekBlush = true,
+            cheekSizePercent = 100, blushIntensity = 80, backShadow = false,
+            outline = null, themeOutline = material == MochiMaterial.COMIC
+        )
+    }
 
     fun withMochiLook() = withCoordinatedTheme(PetTheme.PASTEL).copy(
         shape = PetShape.MOCHI, eyeStyle = PetEyeStyle.KAWAII_SPARKLE,

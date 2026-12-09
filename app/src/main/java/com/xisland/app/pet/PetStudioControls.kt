@@ -39,6 +39,12 @@ internal fun CharacterControls(a: PetAppearance, update: (PetAppearance) -> Unit
         mutableStateOf(a.outline?.let { String.format(Locale.ROOT, "#%06X", it and 0xFFFFFF) } ?: "#493B37")
     }
     Text("Character", style = MaterialTheme.typography.titleLarge)
+    Selector("Character preset", a.mochiMaterial.label, MochiMaterial.entries.map { it.label }) {
+        update(a.withMochiMaterial(MochiMaterial.entries[it]))
+    }
+    if (a.mochiMaterial != MochiMaterial.THEME) {
+        Text("Only the character changes. This preset draws its own finish; your existing lighting choices are saved.")
+    }
     Selector("Body shape", a.shape.label, PetShape.entries.map { it.label }) { update(a.copy(shape = PetShape.entries[it])) }
     OutlinedButton(onClick = { update(a.withMochiLook()) }) { Text("Apply Peach Mochi look") }
     Selector("Eye style", a.eyeStyle.label, PetEyeStyle.entries.map { it.label }) {
@@ -66,7 +72,9 @@ internal fun CharacterControls(a: PetAppearance, update: (PetAppearance) -> Unit
         update(a.withCoordinatedTheme(PetTheme.entries[it]))
     }
     Text("Whole theme changes all materials together. You can mix them again below.")
-    Selector("Body", a.body.displayName, names) { update(a.copy(body = PetTheme.entries[it])) }
+    Selector("Body", if (a.mochiMaterial == MochiMaterial.THEME) a.body.displayName else a.mochiMaterial.label, names) {
+        update(a.copy(body = PetTheme.entries[it], mochiMaterial = MochiMaterial.THEME))
+    }
     Selector("Eyes", a.eyes?.displayName ?: "Match body", listOf("Match body") + names) {
         update(a.copy(eyes = PetTheme.entries.getOrNull(it - 1)))
     }

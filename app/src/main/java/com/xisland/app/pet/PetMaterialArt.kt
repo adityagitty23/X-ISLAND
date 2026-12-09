@@ -84,7 +84,8 @@ internal class MaterialDetails(private val finish: PetFinish, private val densit
     }
     private val shine = Path()
 
-    fun draw(canvas: Canvas, width: Float, height: Float, paperLayer: Boolean = false, matte: Boolean = false) {
+    fun draw(canvas: Canvas, width: Float, height: Float, paperLayer: Boolean = false,
+        matte: Boolean = false, textureAlpha: Int? = null) {
         if (finish == PetFinish.PAPER_FIBER && paperLayer) {
             // A torn lavender paper edge with cream underneath. Keep the readable center clear.
             shine.rewind()
@@ -105,7 +106,7 @@ internal class MaterialDetails(private val finish: PetFinish, private val densit
         }
         if (pattern != null) {
             paint.shader = pattern
-            paint.alpha = when (finish) {
+            paint.alpha = textureAlpha ?: when (finish) {
                 PetFinish.DOT_MATRIX -> if (compact) 106 else 155
                 PetFinish.FROSTED_GRAIN -> if (compact) 30 else 62
                 else -> if (compact) 76 else 139

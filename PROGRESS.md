@@ -183,3 +183,16 @@ broader Glass Studio features are not included.
 Gradle assembly and static APK identity, signer, target, alignment and permission checks
 completed. Unit, lint, emulator and phone checks were skipped per the owner's direction;
 physical appearance and behavior are unverified.
+
+
+## Alpha19 Liquid Mochi and Comic Mochi (build-only milestone)
+
+The exact character approvals are recorded in THEME_SPECIFICATION. The optional presets use
+the native floating and preview renderer. Liquid Mochi uses a soft peach base, local quarter
+strength coating, gradient blush and a moving reflection. Comic Mochi uses native paper grain,
+a hand-drawn cream outline and transparent surroundings. No ground shadow, backing or material
+changes to the Clear Liquid Glass Control Center. The four full Comic theme variations remain
+in scope but separate. No new Android permissions or screen capture.
+
+Gradle assembly and static APK identity, signer, target, alignment and permission checks
+completed. No unit, lint, emulator or phone runs at the owner's request.

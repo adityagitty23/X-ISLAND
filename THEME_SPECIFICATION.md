@@ -20,6 +20,20 @@ The [owner-approved defaults](https://chatgpt.com/c/6b1829d7-5e78-83ec-ab4d-226e
 
 **Alpha12 character baseline:** Mochi, Peach Mochi and Kawaii Sparkle now form the fresh-install character default. Kawaii Sparkle is separate from the Anime theme and the selected expression; changing eye size, spacing and blush affects the native pet. Existing settings remain in effect unless the user explicitly applies the new look.
 
+## Independent Mochi characters
+
+Apply **Liquid Mochi** or **Comic Mochi** in **Customize → Character preset** without
+changing the saved panel, tile or notification-bubble theme. Both presets use `#F4C9B8`,
+the Mochi silhouette, Kawaii Sparkle eyes, a W-shaped idle mouth, breathing and native
+blinking. Existing automatic expression preferences and activity reactions remain supported.
+
+- [Liquid Mochi approval](https://chatgpt.com/c/6b1829d7-5e78-83ec-ab4d-226eba33fa71?messageId=bbb21057-011d-4df4-a789-128c8be17db1): a soft mochi base with a quarter-strength, shape-local glass layer, moving reflection, soft gradient blush and no ground shadow. The Android layer represents the 75/25 design mix; it does not refract other windows. Reduced motion and Battery Saver stop the optical sweep.
+- [Comic Mochi approval](https://chatgpt.com/c/6b1829d7-5e78-83ec-ab4d-226eba33fa71?messageId=bbb214ce-5c3a-48db-b5dd-52cf8caede66): 35% matte paper grain and a cream hand-drawn sticker outline. No backing sheet, notebook, tape, attached decorations, glass reflections or ground shadow. The four themed variations (Pastel Journal, Scrapbook, Vintage Comic, Manga Paper) remain in scope; standalone Comic Mochi is not a claim that all four full theme variations are implemented.
+
+Both character finishes use their own material lighting. Choose **Follow body theme** to
+restore the configured body material/lighting, or apply a whole theme to intentionally relink
+all components. The Alpha18 Clear Liquid Glass Control Center is unchanged.
+
 ## Clear Liquid Glass master reference
 
 The [owner-approved material](https://chatgpt.com/c/6b1829d7-5e78-83ec-ab4d-226eba33fa71?messageId=bbb2145d-5d01-41ef-af3d-89c5798793ae) calls for 95% transparency, 5% neutral tint, 16% edge reflection, 80% simulated refraction, 25% apparent thickness, 3% dispersion, no frost/blur/dimming/roughness or rear/ground shadows, dynamic reflections, adaptive contrast and fluid deformation. The [chosen Control Center direction](https://chatgpt.com/c/6b1829d7-5e78-83ec-ab4d-226eba33fa71?messageId=bbb21386-a037-46d8-941f-dc67fcdbca66) is sculpted and grouped rather than a flat icon grid.

@@ -27,6 +27,7 @@ internal object PetSettings {
             shape = get<PetShape>(p.getString("shape", null)) ?: starter.shape,
             expression = get<PetEye>(p.getString("expression", null)) ?: PetEye.BLINK,
             motion = get<PetMotion>(p.getString("motion", null)) ?: PetMotion.BREATHE,
+            mochiMaterial = get<MochiMaterial>(p.getString("mochiMaterial", null)) ?: MochiMaterial.THEME,
             sizeDp = p.getInt("size", 74).coerceIn(50, 92),
             outline = if (p.contains("outline")) p.getInt("outline", 0) else null,
             backShadow = p.getBoolean("backShadow", false),
@@ -70,6 +71,7 @@ internal object PetSettings {
         val editor = prefs(context).edit()
             .putString("body", value.body.name).putString("eyes", value.eyes?.name)
             .putString("panel", value.panel.name).putString("tiles", value.tiles?.name)
+            .putString("mochiMaterial", value.mochiMaterial.name)
             .putString("shape", value.shape.name).putString("expression", value.expression.name)
             .putString("motion", value.motion.name).putString("shortcut", value.shortcut.name)
             .putInt("size", value.sizeDp).putBoolean("backShadow", value.backShadow)

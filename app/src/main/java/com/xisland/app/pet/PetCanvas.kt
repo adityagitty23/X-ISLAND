@@ -48,6 +48,7 @@ internal class PetCanvas(context: Context) : View(context) {
         strokeCap = Paint.Cap.ROUND
     }
     private val motif = Path()
+    private val mochiArt = MochiMaterialArt()
     private val start = SystemClock.uptimeMillis()
     private var reactionAt: Long? = null
     private var idleSince = start
@@ -93,8 +94,14 @@ internal class PetCanvas(context: Context) : View(context) {
                 lighting = PetLightingRenderer(value.lighting, value.body)
                 lightMotion = value.lighting.takeIf { it.effects.isNotEmpty() }?.let(::PetLightMotion)
             }
-            if (field.body != value.body || field.eyes != value.eyes) {
-                faceInk = readableInk((value.eyes ?: value.body).ink.toInt(), value.body.body.toInt())
+            if (field.body != value.body || field.eyes != value.eyes || field.mochiMaterial != value.mochiMaterial) {
+                val background = if (value.mochiMaterial == MochiMaterial.THEME) value.body.body.toInt() else mochiPeach
+                val inkTheme = value.eyes ?: when (value.mochiMaterial) {
+                    MochiMaterial.THEME -> value.body
+                    MochiMaterial.LIQUID -> PetTheme.PASTEL
+                    MochiMaterial.COMIC -> PetTheme.PAPER
+                }
+                faceInk = readableInk(inkTheme.ink.toInt(), background)
                 eyeHighlightInk = readableInk(Color.WHITE, faceInk)
             }
             bodyOutline = value.bodyOutline()
@@ -157,7 +164,8 @@ internal class PetCanvas(context: Context) : View(context) {
         canvas.scale(size * tf.sx * (1f + pulse * .06f), size * tf.sy * (1f - pulse * .04f))
         canvas.translate(-50f + tf.x, -50f + tf.y - pulse * 5f)
         val shape = appearance.shape.path
-        if (appearance.backShadow) {
+        val material = appearance.mochiMaterial
+        if (appearance.backShadow && material == MochiMaterial.THEME) {
             // Centered silhouette glow, not a cast shadow underneath.
             for (i in 3 downTo 1) {
                 stroke.strokeWidth = i * 3f
@@ -166,6 +174,28 @@ internal class PetCanvas(context: Context) : View(context) {
             }
         }
         val allowLightMotion = !noMotion && !power.isPowerSaveMode
+        if (material != MochiMaterial.THEME) {
+            mochiArt.draw(canvas, shape, material, t, allowLightMotion)
+        } else {
+            drawThemedBody(canvas, shape, t, allowLightMotion)
+        }
+        bodyOutline?.let {
+            if (material == MochiMaterial.COMIC && appearance.outline == null) mochiArt.drawnOutline(canvas, shape, it)
+            else {
+                stroke.color = it.color
+                stroke.strokeWidth = it.width
+                canvas.drawPath(shape, stroke)
+            }
+        }
+        drawFace(canvas, shape, now, t, pulse, noMotion)
+        canvas.restore()
+        if (!noMotion && isShown && windowVisibility == VISIBLE) {
+            if (pulse > 0f && !power.isPowerSaveMode) postInvalidateOnAnimation()
+            else postInvalidateDelayed(if (power.isPowerSaveMode) 84L else 33L)
+        }
+    }
+
+    private fun drawThemedBody(canvas: Canvas, shape: Path, t: Float, allowLightMotion: Boolean) {
         val lightEffect = lightMotion
         lighting.drawHalo(canvas, shape, lightEffect?.haloOpacity(t, allowLightMotion) ?: 1f,
             lightEffect?.haloColour(t, allowLightMotion) ?: 0)
@@ -194,11 +224,9 @@ internal class PetCanvas(context: Context) : View(context) {
         canvas.clipPath(shape)
         bodyDetail.draw(canvas, 100f, 100f, matte = lighting.matte)
         canvas.restore()
-        bodyOutline?.let {
-            stroke.color = it.color
-            stroke.strokeWidth = it.width
-            canvas.drawPath(shape, stroke)
-        }
+    }
+
+    private fun drawFace(canvas: Canvas, shape: Path, now: Long, t: Float, pulse: Float, noMotion: Boolean) {
         val faceOffset = when (appearance.shape) {
             PetShape.BUNNY -> 9f
             PetShape.WATER_DROP -> 5f
@@ -219,11 +247,6 @@ internal class PetCanvas(context: Context) : View(context) {
             drawEyeLayer(canvas, eyeFrame.current, faceInk, t, incoming)
         } else drawEyes(canvas, eyeFrame.current, faceInk, t)
         canvas.restore()
-        canvas.restore()
-        if (!noMotion && isShown && windowVisibility == VISIBLE) {
-            if (pulse > 0f && !power.isPowerSaveMode) postInvalidateOnAnimation()
-            else postInvalidateDelayed(if (power.isPowerSaveMode) 84L else 33L)
-        }
     }
 
     private fun drawPowerRing(canvas: Canvas, scale: Float, state: ChargeRing, time: Float, still: Boolean) {
@@ -251,7 +274,12 @@ internal class PetCanvas(context: Context) : View(context) {
 
     private fun drawCheeks(canvas: Canvas) {
         if (!appearance.cheekBlush || appearance.blushIntensity == 0) return
-        val color = when (appearance.eyes ?: appearance.body) {
+        val size = appearance.cheekSizePercent.coerceIn(CheekSizeRange) / 100f
+        if (appearance.mochiMaterial == MochiMaterial.LIQUID) {
+            mochiArt.cheeks(canvas, size, appearance.blushIntensity)
+            return
+        }
+        val color = when (if (appearance.mochiMaterial == MochiMaterial.COMIC) PetTheme.PAPER else appearance.eyes ?: appearance.body) {
             PetTheme.PAPER -> 0x65D79297
             PetTheme.PASTEL -> 0x96E69BA8.toInt()
             PetTheme.ANIME -> 0xA0E581A8.toInt()
@@ -259,7 +287,6 @@ internal class PetCanvas(context: Context) : View(context) {
         }
         fill.color = color
         fill.alpha = scaledBlushAlpha(Color.alpha(color), appearance.blushIntensity)
-        val size = appearance.cheekSizePercent.coerceIn(CheekSizeRange) / 100f
         oval(canvas, 25f, 58f, 6.5f * size, 3.5f * size)
         oval(canvas, 75f, 58f, 6.5f * size, 3.5f * size)
     }
@@ -269,7 +296,10 @@ internal class PetCanvas(context: Context) : View(context) {
         stroke.color = ink
         motif.rewind()
         motif.moveTo(43f, 63f)
-        motif.quadTo(50f, if (eye == PetEye.SAD) 59f else 71f, 57f, 63f)
+        if (appearance.mochiMaterial != MochiMaterial.THEME && eye != PetEye.SAD) {
+            motif.cubicTo(44f, 68.5f, 48.9f, 69f, 50f, 64f)
+            motif.cubicTo(51.1f, 69f, 56f, 68.5f, 57f, 63f)
+        } else motif.quadTo(50f, if (eye == PetEye.SAD) 59f else 71f, 57f, 63f)
         canvas.drawPath(motif, stroke)
     }
 

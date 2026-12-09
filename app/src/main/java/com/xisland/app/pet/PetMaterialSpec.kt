@@ -27,7 +27,11 @@ internal fun themeBodyOutline(theme: PetTheme): PetOutline? = when (theme) {
 }
 
 internal fun PetAppearance.bodyOutline(): PetOutline? =
-    outline?.let { PetOutline(it, 2.3f) } ?: if (themeOutline) themeBodyOutline(body) else null
+    outline?.let { PetOutline(it, 2.3f) } ?: if (themeOutline) when (mochiMaterial) {
+        MochiMaterial.THEME -> themeBodyOutline(body)
+        MochiMaterial.LIQUID -> null
+        MochiMaterial.COMIC -> PetOutline(0xFFFFF1D8.toInt(), 4.4f)
+    } else null
 
 internal fun mixRgb(color: Int, toward: Int, amount: Float): Int {
     fun mix(shift: Int): Int {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-pet-alpha19
+
+- Add opt-in Liquid Mochi and Comic Mochi character presets, with original Kawaii Sparkle eyes, a W-shaped mouth, and the approved peach body.
+- Liquid Mochi adds a quarter-strength local clear coat and moving reflection. Comic Mochi uses 35% matte grain and a cream, drawn sticker edge with no backing.
+- Keep the Control Center, activity panels, alert bubble themes, permissions and existing default character unchanged.
+
 ## 0.2.0-pet-alpha18
 
 - Add a sculpted Clear Liquid Glass Mini Control Center with Device and Pet tools groups, native icons and optional captions.
