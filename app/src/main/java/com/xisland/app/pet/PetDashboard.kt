@@ -85,20 +85,29 @@ internal fun PetDashboard(overlayAllowed: Boolean, notificationAccess: Boolean,
                     Selector("Body movement", a.motion.label, PetMotion.entries.map { it.label }) { update(a.copy(motion = PetMotion.entries[it])) }
                     Text("Floating pet size: ${a.sizeDp} dp")
                     Slider(a.sizeDp.toFloat(), { update(a.copy(sizeDp = it.roundToInt())) }, valueRange = sizeRange)
-                    Text("Mix themes", style = MaterialTheme.typography.titleLarge)
-                    val names = PetTheme.entries.map { it.label }
-                    Selector("Body", a.body.label, names) { update(a.copy(body = PetTheme.entries[it])) }
-                    Selector("Eyes", a.eyes?.label ?: "Match body", listOf("Match body") + names) {
+                    Text("Themes", style = MaterialTheme.typography.titleLarge)
+                    val names = PetTheme.entries.map { it.displayName }
+                    Selector("Whole theme", a.coordinatedTheme?.displayName ?: "Custom mix", names) {
+                        update(a.withCoordinatedTheme(PetTheme.entries[it]))
+                    }
+                    Text("Whole theme changes all materials together. You can mix them again below.")
+                    Selector("Body", a.body.displayName, names) { update(a.copy(body = PetTheme.entries[it])) }
+                    Selector("Eyes", a.eyes?.displayName ?: "Match body", listOf("Match body") + names) {
                         update(a.copy(eyes = PetTheme.entries.getOrNull(it - 1)))
                     }
-                    Selector("Panel", a.panel.label, names) { update(a.copy(panel = PetTheme.entries[it])) }
-                    Selector("Tiles", a.tiles?.label ?: "Match panel", listOf("Match panel") + names) {
+                    Selector("Panel", a.panel.displayName, names) { update(a.copy(panel = PetTheme.entries[it])) }
+                    Selector("Tiles", a.tiles?.displayName ?: "Match panel", listOf("Match panel") + names) {
                         update(a.copy(tiles = PetTheme.entries.getOrNull(it - 1)))
+                    }
+                    Selector("Notification bubble", a.bubble?.displayName ?: "Match panel", listOf("Match panel") + names) {
+                        update(a.copy(bubble = PetTheme.entries.getOrNull(it - 1)))
                     }
                     Toggle("Quick Panel labels", a.quickTileLabels) { update(a.copy(quickTileLabels = it)) }
                     Text("Finishing touches", style = MaterialTheme.typography.titleLarge)
-                    Toggle("Pet outline", a.outline != null) {
-                        update(a.copy(outline = if (it) parseOutline(hex) ?: 0xFF493B37.toInt() else null))
+                    Selector("Pet outline", if (a.outline != null) "Custom colour" else if (a.themeOutline) "Follow theme" else "Off",
+                        listOf("Off", "Follow theme", "Custom colour")) { choice ->
+                        update(a.copy(themeOutline = choice == 1,
+                            outline = if (choice == 2) parseOutline(hex) ?: 0xFF493B37.toInt() else null))
                     }
                     if (a.outline != null) {
                         OutlinedTextField(hex, { hex = it.take(9) }, singleLine = true, label = { Text("Outline colour (#RRGGBB)") })

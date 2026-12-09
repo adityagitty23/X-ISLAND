@@ -44,3 +44,12 @@ A small in-memory group buffer tracks eligible summaries for roughly half a seco
 Overlay cannot render above status bar/IME or override protected apps and critical system surfaces. Blur enablement and refresh rate depend on GPU/display/system policy. Battery-saver and reduced-motion pathways must remain legible without shaders. No accessibility privilege or capture permission is used by this milestone.
 
 The 14-upgrade implementation gates and native-only restrictions are tracked in [VISUAL_ENGINE.md](VISUAL_ENGINE.md).
+
+## Theme baseline
+
+Stable `PetTheme` preference IDs map to the nine named defaults. A coordinated selection keeps
+body/eyes and panel/tiles/bubble linked, while component overrides are stored independently.
+`PetMaterialSpec` selects finishes, base palette contrast and standard outline widths;
+`PetMaterialArt` paints clipped native layers for views and overlay surfaces. The notification
+window receives only the resolved bubble material; eligibility and delivery state are not
+part of theme configuration. See [THEME_SPECIFICATION](THEME_SPECIFICATION.md).

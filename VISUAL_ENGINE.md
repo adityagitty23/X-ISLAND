@@ -4,7 +4,7 @@ The 14 approved visual improvements are **additive**. Keep the nine themes, 12 s
 
 ## What the current alpha actually does
 
-Built and signed; 32 unit tests and Android lint passed. Alpha04 includes the wake-recovery path, opt-in notification popups without changing the Android originals, deterministic Auto idle eyes, and the first theme-specific native finishes for pet, panel, tiles, and popups. Alpha05 adds the original Quick Panel icon baseline. Actual lock/unlock, notification delivery, and visual results still require Nothing Phone (2) verification.
+Alpha04 includes the wake-recovery path, opt-in notification popups without changing the Android originals, deterministic Auto idle eyes, and the first theme-specific native finishes for pet, panel, tiles, and popups. Alpha05 adds the original Quick Panel icon baseline. Alpha08 adopts the [nine approved named defaults](THEME_SPECIFICATION.md), adds independent popup styling, and refines paper, mono and jelly surfaces and selected facial details. Actual lock/unlock, notification delivery, and visual results still require Nothing Phone (2) verification.
 
 | # | Approved upgrade | Status and acceptance gate |
 |---|---|---|

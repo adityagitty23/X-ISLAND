@@ -81,3 +81,11 @@ Aditya confirmed the alpha06 quiet test displayed a bubble on his Nothing Phone 
 2. Receive multiple messages so Android groups them. If an individual event arrives, it should take precedence. If Android exposes only the group summary, expect a generic app-name popup rather than message text.
 3. Check the original stays in Android's shade and that an unselected app does not appear through the pet. Android's separate heads-up behavior is unchanged.
 4. If an expected popup does not appear, look at **Last selected app**. The status differentiates no selected-app event from a profile/privacy filter, deferred ongoing event, duplicate, or a popup that couldn't open on the current screen.
+
+## Alpha08 material and settings checks (not yet executed on device)
+
+- Verify the update keeps notification access, existing selected apps, pet shape, size, and prior outline preference. Start the overlay again if needed.
+- Try Whole theme → Paper Comic / Pastel Journal: matte fibers and layered edges; readable Quick Panel and notification text in both orientations.
+- Switch to Minimal Mono / Outline Mono and use Off / Follow theme / Custom colour for the body. Verify pure black body and panel in AMOLED, with no highlight in idle.
+- Mix Peach Mochi body, Kawaii eyes, Nothing Classic tiles and a Pastel Journal notification bubble; close and reopen Pet Studio and verify the mix persists. Use the existing quiet test to verify the bubble's material, not a claim of third-party delivery.
+- Inspect Clear Glass, Clear Liquid and Frosted Liquid on white, busy and black backgrounds with/without system blur. Verify text remains readable and measure drawing cost separately from notifications.

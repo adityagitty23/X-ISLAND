@@ -289,7 +289,7 @@ internal class PetWindow(
         val g = geometry()
         val showing = popup.show(value, ScreenBox(g.left, g.top, g.right, g.bottom),
             ScreenBox(shownPoint.x, shownPoint.y, shownPoint.x + g.petW, shownPoint.y + g.petH),
-            appearance.panel, appearance.reduceMotion, panelBox)
+            appearance.bubbleTheme, appearance.reduceMotion, panelBox)
         if (showing) AlertDiagnostics.popupAdded(value.testTag)
         SelectedAlertReport.popupResult(value, showing)
     }
@@ -560,7 +560,7 @@ internal class PetWindow(
             textSize = 12f
             minHeight = dp(42); minimumHeight = dp(42)
             setPadding(dp(3), 0, dp(3), 0)
-            setTextColor(theme.panelInk.toInt())
+            setTextColor(theme.tileInk)
             background = PetSurfaceDrawable(wc, theme, 14, tile = true)
             setOnClickListener { run() }
         }
@@ -577,7 +577,7 @@ internal class PetWindow(
 
     private fun quickTile(glyph: QuickGlyph, caption: String, spoken: String, click: () -> Unit): View {
         val theme = appearance.tiles ?: appearance.panel
-        val ink = readableInk(theme.panelInk.toInt(), theme.tile.toInt())
+        val ink = theme.tileInk
         val showLabels = appearance.quickTileLabels
         val symbolSize = dp(if (showLabels) 25 else 28)
         return object : LinearLayout(wc) {

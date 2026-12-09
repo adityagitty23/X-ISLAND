@@ -4,21 +4,26 @@ import kotlin.math.exp
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-internal enum class PetTheme(val label: String, val body: Long, val ink: Long, val panel: Long, val tile: Long, val accent: Long, val glass: Float = 0f) {
-    AMOLED("AMOLED", 0xFF212127, 0xFFF8F8F8, 0xFF09090A, 0xFF26262A, 0xFFC8F294),
-    NOTHING("Nothing OS", 0xFFEDEDEB, 0xFF201F22, 0xFF222222, 0xFF3B3B3F, 0xFFFF625F),
-    GLASS("Glassmorphism", 0xE8CBDAED, 0xFF233147, 0xED25394F, 0xFF3D5774, 0xFFB4DFFF, .28f),
-    PAPER("Paper Comic", 0xFFF5D8BF, 0xFF493B37, 0xFFFFEDDA, 0xFFF1D3B6, 0xFF9A4C4F),
-    LIQUID("Liquid Glass", 0xD7DCF4FF, 0xFF233147, 0xE5263654, 0xFF3A5271, 0xFFD0F0FF, .78f),
-    HYBRID("Hybrid Glass", 0xE5E5C9ED, 0xFF422D59, 0xF3EEE1F7, 0xFFE0CCE8, 0xFF613577, .48f),
-    MONO("Minimal Mono", 0xFFF1F1F1, 0xFF303030, 0xFFE6E6E6, 0xFFCCCCCC, 0xFF4F4F4F),
-    PASTEL("Pastel Jelly", 0xFFC9E9DA, 0xFF415853, 0xFFF0E1FA, 0xFFDFD0F0, 0xFF5E458C),
-    ANIME("Anime", 0xFFF5C6DF, 0xFF622750, 0xFFFBE1ED, 0xFFF3C7DC, 0xFF93285E);
+internal enum class PetTheme(
+    val label: String, val preset: String, val body: Long, val ink: Long,
+    val panel: Long, val tile: Long, val accent: Long,
+    val glass: Float = 0f, private val surfaceInk: Long = ink
+) {
+    AMOLED("AMOLED", "Pure Black", 0xFF000000, 0xFFFFFFFF, 0xFF000000, 0xFF252525, 0xFF727272),
+    NOTHING("Nothing OS", "Nothing Classic", 0xFF181818, 0xFFEEEEEE, 0xFF181818, 0xFF353535, 0xFFD71920),
+    GLASS("Glassmorphism", "Clear Glass", 0xDBA6C5D8, 0xFF142C3A, 0xEE263748, 0xFA344E64, 0xFFC5DFED,
+        .27f, 0xFFFFFFFF),
+    PAPER("Paper Comic", "Pastel Journal", 0xFFF4E7DF, 0xFF765B65, 0xFFF4E7DF, 0xFFFFF1D8, 0xFFD8C7E7),
+    LIQUID("Liquid Glass", "Clear Liquid", 0xD9A6CDE5, 0xFF172B40, 0xEB263753, 0xFA374F69, 0xFFC9E3F3,
+        .74f, 0xFFFFFFFF),
+    HYBRID("Hybrid Glass", "Frosted Liquid", 0xEDC6C6E6, 0xFF3B3152, 0xF4DCE5F4, 0xFFC6C6E6, 0xFF77619D, .47f),
+    MONO("Minimal Mono", "Outline Mono", 0xFFE9E9E9, 0xFF222222, 0xFFFFFFFF, 0xFFE9E9E9, 0xFF222222),
+    PASTEL("Pastel Jelly", "Peach Mochi", 0xFFF5CDB7, 0xFF765449, 0xFFF8E0C8, 0xFFF5CDB7, 0xFF915C54),
+    ANIME("Anime", "Kawaii", 0xFFF5C4DD, 0xFF75465F, 0xFFFBE0ED, 0xFFF5C4DD, 0xFF9A4D76);
 
-    val panelInk: Long get() = when (this) {
-        AMOLED, NOTHING, GLASS, LIQUID -> 0xFFFFFFFF
-        else -> ink
-    }
+    val displayName: String get() = "$label · $preset"
+    val panelInk: Long = readableInk(surfaceInk.toInt(), panel.toInt()).toLong() and 0xFFFFFFFFL
+    val tileInk: Int = readableInk(surfaceInk.toInt(), tile.toInt())
 }
 
 internal enum class PetEye(val label: String) {
@@ -53,8 +58,18 @@ internal data class PetAppearance(
     val shortcut: PetShortcut = PetShortcut.SETTINGS,
     val restoreAfterRestart: Boolean = false,
     val autoExpressions: Boolean = true,
-    val quickTileLabels: Boolean = true
-)
+    val quickTileLabels: Boolean = true,
+    val bubble: PetTheme? = null,
+    val themeOutline: Boolean = true
+) {
+    val bubbleTheme: PetTheme get() = bubble ?: panel
+    val coordinatedTheme: PetTheme?
+        get() = body.takeIf { it == panel && eyes == null && tiles == null && bubble == null }
+
+    // A coordinated theme intentionally sets all linked surfaces but leaves user behavior alone.
+    fun withCoordinatedTheme(theme: PetTheme) =
+        copy(body = theme, eyes = null, panel = theme, tiles = null, bubble = null)
+}
 internal data class PetAnchor(val x: Float, val y: Float) {
     companion object { val Default = PetAnchor(.5f, 0f) }
 }

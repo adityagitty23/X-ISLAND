@@ -5,7 +5,7 @@ A native, root-free floating Android companion for Nothing Phone (2) on Android 
 ## Current device-test milestone
 
 - Floating Canvas pet with a Compose studio, 12 shape paths, 15 eye styles and 8 body motions.
-- Nine distinct visual finishes for the pet and panel surfaces, including dot matrix, paper grain, three glass treatments, jelly and cel shading. Mix body, eye, panel and tile themes independently. Optional custom outline and soft back shadow.
+- Nine distinct visual finishes for the pet and panel surfaces, including dot matrix, paper grain, three glass treatments, jelly and cel shading. Choose a named Whole theme or mix body, eyes, panel, tiles and notification bubble independently. Optional theme/custom outline and soft back shadow.
 - Under **Character → Eye expression**, choose **Auto** for changing idle expressions or pick a fixed eye style. Activity reactions remain separate.
 - Hold for Mini Quick Settings or the current activity. Triple tap to unlock dragging; tap outside to save. Set a double-tap shortcut in Pet Studio.
 - Eight original Quick Panel icons for the existing controls. **Quick Panel labels** toggles captions without removing accessible action names.
@@ -31,3 +31,5 @@ The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. See [device
 [Original island branch](https://github.com/adityagitty23/X-ISLAND/tree/codex/android-foundation) remains separately available. [Legacy master spec](docs/MASTER_SPEC.md) records the original design; the [pet product scope](docs/PET_SPEC.md) and approved pet animation registry supersede conflicting island-specific presentation and gestures.
 
 See [Advanced Visual Engine](VISUAL_ENGINE.md) for the 14 approved upgrades and their implementation status.
+
+See the [approved theme defaults and current Android implementation](THEME_SPECIFICATION.md).

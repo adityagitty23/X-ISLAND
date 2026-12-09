@@ -53,3 +53,9 @@ Assemble, Android lint and 41 unit tests passed. Verified the APK version, signe
 Aditya saw the alpha06 quiet test on his Nothing Phone (2), so the device can receive and show the app's own test. Real WhatsApp alerts were still reported missing, and the behavior should apply to all selected apps. Added an app-name-only fallback for summaries for every selected app, preference for individual events, and one temporary last-app outcome for troubleshooting. No source notifications are changed. Confirmation of the exact cause and any real third-party alerts showing on Nothing Phone (2) remains pending.
 
 Assemble, Android lint, and 47 unit tests passed. Version, signer continuity and 16 KB alignment were verified.
+
+## Alpha08 approved theme foundations
+
+All nine default names now appear in Pet Studio, plus Whole theme application with separately saved body, eyes, panel, tiles and notification bubble choices. Native material changes include matte cream/lavender paper layers, a real pure-black AMOLED surface, dark Outline Mono borders, soft radial Peach Mochi shading and first-pass Nothing Classic/Kawaii eye details. See [THEME_SPECIFICATION.md](THEME_SPECIFICATION.md) for the remaining acceptance work.
+
+Assemble, 52 unit tests and Android lint passed; verified Android 16 target, APK version/code, 16 KB alignment and the matching alpha07 debug signer. Real surface appearance and speed still require device testing. Notification routing and quiet diagnostics are unchanged.

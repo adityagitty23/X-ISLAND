@@ -18,6 +18,17 @@ internal fun finishFor(theme: PetTheme) = when (theme) {
     PetTheme.ANIME -> PetFinish.CEL
 }
 
+internal data class PetOutline(val color: Int, val width: Float)
+
+internal fun themeBodyOutline(theme: PetTheme): PetOutline? = when (theme) {
+    PetTheme.PAPER -> PetOutline(0xFFFFF1D8.toInt(), 4f)
+    PetTheme.MONO -> PetOutline(0xFF222222.toInt(), 2.2f)
+    else -> null
+}
+
+internal fun PetAppearance.bodyOutline(): PetOutline? =
+    outline?.let { PetOutline(it, 2.3f) } ?: if (themeOutline) themeBodyOutline(body) else null
+
 internal fun mixRgb(color: Int, toward: Int, amount: Float): Int {
     fun mix(shift: Int): Int {
         val a = color ushr shift and 255

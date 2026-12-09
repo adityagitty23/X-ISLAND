@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-pet-alpha08
+
+- Add the nine approved named defaults, a coordinated Whole theme picker and an independent notification bubble theme.
+- Use pure black AMOLED, outlined monochrome surfaces, matte Pastel Journal paper fibers and torn layers, and soft radial Peach Mochi shading. Refine the Nothing Classic and Kawaii natural eyes.
+- Allow theme, custom or no pet outline, preserving existing outline preferences. No changes to which app notifications are received or mirrored.
+- Full theme animation sets, optical layers, alternate presets and physical visual validation are still pending.
+
 ## 0.2.0-pet-alpha07
 
 - Add group fallback for all selected apps, not just WhatsApp. Wait briefly for an individual alert, then use a generic app-name popup if only the group summary arrived.

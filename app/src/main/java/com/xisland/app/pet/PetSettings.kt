@@ -30,7 +30,9 @@ internal object PetSettings {
             shortcut = get<PetShortcut>(p.getString("shortcut", null)) ?: PetShortcut.SETTINGS,
             restoreAfterRestart = p.getBoolean("restoreAfterRestart", false),
             autoExpressions = p.getBoolean("autoExpressions", autoEyesMigration(p.getString("expression", null))),
-            quickTileLabels = p.getBoolean("quickTileLabels", true)
+            quickTileLabels = p.getBoolean("quickTileLabels", true),
+            bubble = get<PetTheme>(p.getString("bubble", null)),
+            themeOutline = p.getBoolean("themeOutline", !p.contains("body"))
         )
         initialized = true
     }
@@ -47,6 +49,7 @@ internal object PetSettings {
             .putBoolean("restoreAfterRestart", value.restoreAfterRestart)
             .putBoolean("autoExpressions", value.autoExpressions)
             .putBoolean("quickTileLabels", value.quickTileLabels)
+            .putString("bubble", value.bubble?.name).putBoolean("themeOutline", value.themeOutline)
         if (value.outline == null) editor.remove("outline") else editor.putInt("outline", value.outline)
         editor.apply()
     }
