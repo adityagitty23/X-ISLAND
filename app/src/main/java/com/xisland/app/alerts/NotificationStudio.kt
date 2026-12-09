@@ -3,6 +3,7 @@ package com.xisland.app.alerts
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.SystemClock
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -114,17 +115,24 @@ internal fun NotificationStudio(access: Boolean, openAccess: () -> Unit, sendTes
         ReportStage.ANDROID_BLOCKED -> "Android’s notification filter blocked this alert."
         ReportStage.DUPLICATE -> "Duplicate update; no new popup."
     }) else if (setup == PopupSetup.READY) Text("Waiting for a new alert from a selected app.")
+    if (access && connected && recent?.channelId != null) {
+        OutlinedButton(onClick = {
+            val now = SystemClock.uptimeMillis()
+            val latest = SelectedAlertReport.latest.value
+            val channel = if (latest?.pkg == recent.pkg && latest.postedAt == recent.postedAt && latest.channelId == recent.channelId) {
+                latest.categoryToOpen(PetAlertSettings.preferences.value, now)
+            } else null
+            if (channel != null && hasNotificationAccess(context)) openPopupSettings(context, recent.pkg, channel)
+            else Toast.makeText(context, "That alert’s shortcut expired. Use Android popup settings.", Toast.LENGTH_LONG).show()
+        }, modifier = Modifier.fillMaxWidth()) { Text("Android category for last alert") }
+    }
     OutlinedButton(onClick = { androidSettings = true }, enabled = prefs.packages.isNotEmpty(),
         modifier = Modifier.fillMaxWidth()) { Text("Android popup settings") }
     Text("To hide an Android popup, open its category and turn off Pop on screen if available. Keep the category enabled to keep the shade notification.")
     if (androidSettings) {
         AndroidPopupSettings(prefs.packages, onClose = { androidSettings = false }) { pkg ->
             androidSettings = false
-            try {
-                context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg))
-            } catch (_: RuntimeException) {
-                Toast.makeText(context, "Open the app’s notification settings in Android.", Toast.LENGTH_LONG).show()
-            }
+            openPopupSettings(context, pkg)
         }
     }
     if (picking) {
@@ -132,6 +140,22 @@ internal fun NotificationStudio(access: Boolean, openAccess: () -> Unit, sendTes
             PetAlertSettings.save(context, prefs.copy(packages = selections))
             picking = false
         })
+    }
+}
+
+private fun openPopupSettings(context: Context, pkg: String, channel: String? = null) {
+    if (channel != null) {
+        val opened = runCatching {
+            context.startActivity(Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, pkg)
+                .putExtra(Settings.EXTRA_CHANNEL_ID, channel))
+        }.isSuccess
+        if (opened) return
+    }
+    try {
+        context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg))
+    } catch (_: RuntimeException) {
+        Toast.makeText(context, "Open the app’s notification settings in Android.", Toast.LENGTH_LONG).show()
     }
 }
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-pet-alpha09
+
+- Try a narrower side placement when a popup does not fit vertically, without covering the pet or expanded panel.
+- Add a private, short-lived shortcut to the actual Android notification category after an eligible individual alert. The existing per-app settings shortcut remains.
+- Keep a just-received individual notification status when a matching group summary is already folded into it.
+- No automatic changes to Android popup settings, no cancellation of source alerts, and no claim of fixing third-party alert delivery on a specific device.
+
 ## 0.2.0-pet-alpha08
 
 - Add the nine approved named defaults, a coordinated Whole theme picker and an independent notification bubble theme.

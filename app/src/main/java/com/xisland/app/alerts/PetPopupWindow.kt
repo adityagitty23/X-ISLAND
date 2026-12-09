@@ -59,7 +59,7 @@ internal class PetPopupWindow(private val context: Context) {
         expandedPanel: ScreenBox? = null): Boolean {
         if (alert.expiresAt <= SystemClock.uptimeMillis()) { hide(); return false }
         val content = listOfNotNull(alert.title, alert.content).joinToString(" · ").ifBlank { "New notification" }
-        val destination = positionPopup(screen, pet, dp(275), dp(if (content.length > 54) 82 else 64), dp(5), expandedPanel)
+        val destination = positionPopup(screen, pet, dp(275), dp(if (content.length > 54) 82 else 64), dp(5), expandedPanel, minimumSideWidth = dp(160))
             ?: run { hide(); return false }
         val changed = shown != alert || appearance != theme
         if (changed) {

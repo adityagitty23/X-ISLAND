@@ -16,3 +16,12 @@ Private settings stay on-device in this milestone. No analytics, network permiss
 - Android places [application overlays below the status bar and IME](https://developer.android.com/reference/android/view/WindowManager.LayoutParams#TYPE_APPLICATION_OVERLAY). [Blur-behind](https://developer.android.com/reference/android/view/Window.html#setBackgroundBlurRadius(int)) operates below the overlay and may be disabled by hardware or the OS. A dimming fallback does not blur pixels or status icons.
 - [Notification channel behavior](https://developer.android.com/design/ui/mobile/guides/home-screen/notifications) belongs to Android and the user. DND [suppression of peeking](https://developer.android.com/reference/android/app/NotificationManager.Policy#SUPPRESSED_EFFECT_PEEK) is a DND behavior, not permission to silently change another app's channel. Do not cancel originals. **Android popup settings** opens the chosen app’s standard notification settings without changing them. The user can turn off a category’s separate heads-up switch where their Android build offers it, leaving category delivery enabled. [Android redacts sensitive notification content](https://developer.android.com/about/versions/15/behavior-changes-all#security) regardless of mirroring preferences.
 - [Foreground-service rules](https://developer.android.com/develop/background-work/services/fgs/changes) restrict starting overlays from the background. Start manually from the visible app. An explicit, optional restore uses the [boot broadcast exemption](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start#exemptions) for the special-use overlay service. Android or OEM restrictions and force-stop can still prevent restore. No background-start bypass is used.
+
+## Android category shortcut
+
+For an eligible personal-profile alert from a selected app, the Android category ID of the last
+individual event may be retained in memory for up to two minutes. It is neither logged nor saved,
+is not shown as text, and is removed on a settings change, overlay stop, screen sleep or listener
+disconnect. The explicit shortcut opens [Android's channel settings](https://developer.android.com/reference/android/provider/Settings#ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+for that app and category; it does not change any system settings. No category ID is kept for
+secret or work-profile alerts, grouped summaries, or the local diagnostic.

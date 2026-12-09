@@ -85,20 +85,34 @@ private fun ScreenBox.touchesWithGap(x: Int, y: Int, width: Int, height: Int, ga
     x < right + gap && x + width > left - gap && y < bottom + gap && y + height > top - gap
 
 internal fun positionPopup(screen: ScreenBox, pet: ScreenBox, desiredWidth: Int, height: Int,
-    gap: Int, expandedPanel: ScreenBox? = null): PopupPlacement? {
+    gap: Int, expandedPanel: ScreenBox? = null, minimumSideWidth: Int = desiredWidth): PopupPlacement? {
     val width = minOf(desiredWidth, screen.right - screen.left)
     if (width <= 0 || height <= 0) return null
     val center = ((pet.left + pet.right - width) / 2).coerceIn(screen.left, screen.right - width)
-    val candidates = mutableListOf(center to pet.bottom + gap, center to pet.top - gap - height)
+    fun fits(x: Int, y: Int, w: Int): Boolean =
+        x >= screen.left && x + w <= screen.right && y >= screen.top && y + height <= screen.bottom &&
+            !pet.touchesWithGap(x, y, w, height, gap) &&
+            expandedPanel?.touchesWithGap(x, y, w, height, gap) != true
+
+    val vertical = mutableListOf(pet.bottom + gap, pet.top - gap - height)
     if (expandedPanel != null) {
-        candidates.add(center to maxOf(pet.bottom, expandedPanel.bottom) + gap)
-        candidates.add(center to minOf(pet.top, expandedPanel.top) - gap - height)
-        candidates.add(expandedPanel.right + gap to pet.top.coerceIn(screen.top, maxOf(screen.top, screen.bottom - height)))
-        candidates.add(expandedPanel.left - gap - width to pet.top.coerceIn(screen.top, maxOf(screen.top, screen.bottom - height)))
+        vertical.add(maxOf(pet.bottom, expandedPanel.bottom) + gap)
+        vertical.add(minOf(pet.top, expandedPanel.top) - gap - height)
     }
-    return candidates.firstOrNull { (x, y) ->
-        x >= screen.left && x + width <= screen.right && y >= screen.top && y + height <= screen.bottom &&
-            !pet.touchesWithGap(x, y, width, height, gap) &&
-            expandedPanel?.touchesWithGap(x, y, width, height, gap) != true
-    }?.let { (x, y) -> PopupPlacement(x, y, width, height) }
+    vertical.firstOrNull { y -> fits(center, y, width) }?.let { return PopupPlacement(center, it, width, height) }
+
+    if (screen.bottom - screen.top < height) return null
+    // Try the pet edges first; panel edges are additional candidates, not blockers on both sides.
+    val obstacles = listOfNotNull(pet, expandedPanel)
+    val y = pet.top.coerceIn(screen.top, screen.bottom - height)
+    val sideCandidates = obstacles.flatMap { edge ->
+        val rightStart = edge.right + gap
+        val leftEnd = edge.left - gap
+        val rightWidth = minOf(width, screen.right - rightStart)
+        val leftWidth = minOf(width, leftEnd - screen.left)
+        listOf(PopupPlacement(rightStart, y, rightWidth, height),
+            PopupPlacement(leftEnd - leftWidth, y, leftWidth, height))
+    }
+    return sideCandidates.filter { it.width >= minimumSideWidth.coerceAtLeast(1) && fits(it.x, it.y, it.width) }
+        .maxByOrNull { it.width }
 }

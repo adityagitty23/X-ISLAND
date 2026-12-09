@@ -67,10 +67,10 @@ class PetNotificationListener : NotificationListenerService() {
         scheduleGrouped()
     }
 
-    private fun emit(alert: PetAlert) {
-        SelectedAlertReport.set(alert.packageName, alert.appLabel, alert.postedAt, ReportStage.QUEUED)
+    private fun emit(alert: PetAlert, channelId: String? = null) {
+        SelectedAlertReport.set(alert.packageName, alert.appLabel, alert.postedAt, ReportStage.QUEUED, channelId)
         if (!PetAlertFeed.post(alert)) {
-            SelectedAlertReport.set(alert.packageName, alert.appLabel, alert.postedAt, ReportStage.DUPLICATE)
+            SelectedAlertReport.set(alert.packageName, alert.appLabel, alert.postedAt, ReportStage.DUPLICATE, channelId)
         }
     }
 
@@ -89,7 +89,8 @@ class PetNotificationListener : NotificationListenerService() {
         if (pkg !in prefs.packages) return
         val n = sbn.notification
         val ranking = Ranking()
-        val interrupted = rankingMap.getRanking(sbn.key, ranking) &&
+        val ranked = rankingMap.getRanking(sbn.key, ranking)
+        val interrupted = ranked &&
             (!ranking.matchesInterruptionFilter() || ranking.importance == NotificationManager.IMPORTANCE_NONE)
         val candidate = IncomingAlert(
             packageName = pkg, ownPackage = pkg == packageName, anotherProfile = sbn.user != Process.myUserHandle(),
@@ -109,7 +110,9 @@ class PetNotificationListener : NotificationListenerService() {
         when (route) {
             PopupRoute.GROUP_FALLBACK -> {
                 val accepted = groups.offerSummary(checkNotNull(group), PetAlert(sbn.key, pkg, label, postedAt = now), now)
-                SelectedAlertReport.set(pkg, label, now, if (accepted) ReportStage.GROUP_WAIT else ReportStage.GROUP_CHILD_AVAILABLE)
+                groupReportStage(accepted, SelectedAlertReport.latest.value, pkg, now)?.let {
+                    SelectedAlertReport.set(pkg, label, now, it)
+                }
                 scheduleGrouped()
             }
             PopupRoute.IMMEDIATE -> {
@@ -118,7 +121,8 @@ class PetNotificationListener : NotificationListenerService() {
                     previewText(n.extras?.getCharSequence(Notification.EXTRA_TITLE), 65) to
                         previewText(n.extras?.getCharSequence(Notification.EXTRA_TEXT), 140)
                 }.getOrDefault(null to null) else null to null
-                emit(PetAlert(sbn.key, pkg, label, title, body?.takeUnless { it == title }, now))
+                emit(PetAlert(sbn.key, pkg, label, title, body?.takeUnless { it == title }, now),
+                    channelShortcutId((if (ranked) ranking.channel?.id else null) ?: n.channelId, route))
             }
             PopupRoute.PROFILE -> SelectedAlertReport.set(pkg, label, now, ReportStage.PROFILE)
             PopupRoute.PRIVATE -> SelectedAlertReport.set(pkg, label, now, ReportStage.PRIVATE)

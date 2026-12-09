@@ -59,3 +59,13 @@ Assemble, Android lint, and 47 unit tests passed. Version, signer continuity and
 All nine default names now appear in Pet Studio, plus Whole theme application with separately saved body, eyes, panel, tiles and notification bubble choices. Native material changes include matte cream/lavender paper layers, a real pure-black AMOLED surface, dark Outline Mono borders, soft radial Peach Mochi shading and first-pass Nothing Classic/Kawaii eye details. See [THEME_SPECIFICATION.md](THEME_SPECIFICATION.md) for the remaining acceptance work.
 
 Assemble, 52 unit tests and Android lint passed; verified Android 16 target, APK version/code, 16 KB alignment and the matching alpha07 debug signer. Real surface appearance and speed still require device testing. Notification routing and quiet diagnostics are unchanged.
+
+## Alpha09 native notification controls and fit
+
+An eligible individual alert can expose its actual Android notification category through a two-minute,
+in-memory shortcut. No original notification is removed or settings changed. Popups can fit beside
+the pet or expanded panel in short layouts, and folded summaries keep a recent individual outcome.
+Existing selected-app policy, quiet test and privacy filters are preserved.
+
+Gradle assemble, 57 unit tests and Android lint passed; verified Android 16 target, signer continuity,
+16 KB alignment and APK version. The actual settings page and real app delivery still need device checks.

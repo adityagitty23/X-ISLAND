@@ -89,3 +89,10 @@ Aditya confirmed the alpha06 quiet test displayed a bubble on his Nothing Phone 
 - Switch to Minimal Mono / Outline Mono and use Off / Follow theme / Custom colour for the body. Verify pure black body and panel in AMOLED, with no highlight in idle.
 - Mix Peach Mochi body, Kawaii eyes, Nothing Classic tiles and a Pastel Journal notification bubble; close and reopen Pet Studio and verify the mix persists. Use the existing quiet test to verify the bubble's material, not a claim of third-party delivery.
 - Inspect Clear Glass, Clear Liquid and Frosted Liquid on white, busy and black backgrounds with/without system blur. Verify text remains readable and measure drawing cost separately from notifications.
+
+## Alpha09 notification placement and category checks (not yet executed on device)
+
+- With the pet around the middle of a short landscape window, receive a new selected-app alert and verify its popup can fit beside, rather than over, the pet and expanded controls. Move the pet near both edges separately and verify short notifications still prefer vertical placement where it fits.
+- After a new eligible individual alert, tap **Android category for last alert** in Pet notifications and compare it to the category shown for that same notification in the shade. Verify an absent OEM category screen falls back to app settings where Android rejects the launch.
+- Do not turn the notification category off; only change **Pop on screen** if available and wanted. Verify the original remains in the shade. Recheck quiet self-test and real selected-app delivery separately.
+- The category shortcut disappears when the pet is stopped or locked, within two minutes, on notification setting changes, and on listener disconnect. Group-only, secret or managed-profile notices must not expose a category shortcut.
