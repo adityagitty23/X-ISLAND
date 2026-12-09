@@ -104,8 +104,10 @@ internal fun PetBehaviorControls(a: PetAppearance, update: (PetAppearance) -> Un
     }
     StudioCard("Panels and motion") {
         Toggle("Quick Panel labels", a.quickTileLabels) { update(a.copy(quickTileLabels = it)) }
+        Toggle("Clear Liquid Glass mini panel", a.quickClearGlass) { update(a.copy(quickClearGlass = it)) }
+        Text("Clear glass uses grouped icons without blur or dimming. Turn it off to reuse your Panel and Tiles themes.")
         Toggle("Blur behind expanded panel", a.blurBehind) { update(a.copy(blurBehind = it)) }
-        Text("If Android disables cross-app blur, the background dims instead. Status icons are unaffected.")
+        Text("Other expanded panels dim if Android disables cross-app blur. Status icons are unaffected.")
         Toggle("Reduce motion", a.reduceMotion) { update(a.copy(reduceMotion = it)) }
     }
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-pet-alpha18
+
+- Add a sculpted Clear Liquid Glass Mini Control Center with Device and Pet tools groups, native icons and optional captions.
+- Use a 5% neutral surface tint, a curved local rim with a peak 16% reflection, and no backdrop blur or dim in this style.
+- Keep the same real Android shortcuts and clock actions. The original themed panel layout remains selectable.
+- No new Android permissions or screen capture. Independent tests were skipped as requested.
+
 ## 0.2.0-pet-alpha17
 
 - Add moving reflection, breathing rear glow, charging energy rim, liquid highlights, soft light pulse and dynamic colour glow as independently selectable effects.

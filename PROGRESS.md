@@ -168,3 +168,18 @@ per-surface multi-light animation still need implementation.
 Gradle assemble completed. Verified package/version, Android 16 target, signer continuity,
 16 KB ZIP alignment and unchanged permissions. Unit, lint, emulator and device checks were
 not run, as requested. Visual and device behavior remain unverified.
+
+
+## Alpha18 Clear Liquid Glass Mini Control Center (build-only milestone)
+
+Sculpted native Device and Pet tools groups use the current Android tile actions and optional
+captions. The clear tray uses a 5% neutral tint, a local curved edge and no backdrop blur or
+dim. Its highlight moves with the existing expansion spring. Keep earlier saved component
+themes and switch back to the themed grid in Settings. The notification bubble and activity
+panel do not use this forced finish. No screen capture, private content sampling or new
+permissions. True backdrop refraction, live in-panel brightness and volume sliders, and
+broader Glass Studio features are not included.
+
+Gradle assembly and static APK identity, signer, target, alignment and permission checks
+completed. Unit, lint, emulator and phone checks were skipped per the owner's direction;
+physical appearance and behavior are unverified.

@@ -80,6 +80,7 @@ internal data class PetAppearance(
     val restoreAfterRestart: Boolean = false,
     val autoExpressions: Boolean = true,
     val quickTileLabels: Boolean = true,
+    val quickClearGlass: Boolean = true,
     val bubble: PetTheme? = null,
     val themeOutline: Boolean = true,
     val eyeStyle: PetEyeStyle = PetEyeStyle.KAWAII_SPARKLE,

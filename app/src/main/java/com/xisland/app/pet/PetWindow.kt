@@ -136,6 +136,7 @@ internal class PetWindow(
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     private var badgeTheme: PetTheme? = null
+    private var quickGlass: QuickGlassDrawable? = null
     private var clockLine: TextView? = null
     private var batteryLine: TextView? = null
     private var batteryLevel: TextView? = null
@@ -453,9 +454,17 @@ internal class PetWindow(
 
     private fun drawTransition() {
         val mask = progress.coerceIn(0f, 1f)
-        val blurred = appearance.blurBehind && supportsBlur && mask > 0f
+        val clear = quickGlass
+        val blurred = clear == null && appearance.blurBehind && supportsBlur && mask > 0f
         backdrop.visibility = if (edit || expanded || mask > 0f) View.VISIBLE else View.GONE
-        backdrop.setBackgroundColor(((if (edit) 36f else mask * if (blurred) 39f else 122f).roundToInt()) shl 24)
+        val dim = when {
+            edit -> 36f
+            clear != null -> 0f
+            blurred -> mask * 39f
+            else -> mask * 122f
+        }
+        backdrop.setBackgroundColor(dim.roundToInt() shl 24)
+        clear?.level = (mask * 10000).roundToInt()
         val flags = baseFlags or when {
             suspended -> WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
             blurred -> WindowManager.LayoutParams.FLAG_BLUR_BEHIND
@@ -495,7 +504,9 @@ internal class PetWindow(
         if (geometryWide != null && geometryWide != g.wide && edit) {
             edit = false; editPoint = null; updateBadge(); drawTransition()
         }
+        val rotated = geometryWide != null && geometryWide != g.wide
         geometryWide = g.wide
+        if (rotated && expanded) populatePanel()
         val fixed = g.area.locate(PetSettings.anchor(context, g.wide))
         var point = editPoint?.let { g.area.clamp(it.x, it.y) } ?: fixed
         val full = edit || expanded || panel.visibility == View.VISIBLE
@@ -584,9 +595,15 @@ internal class PetWindow(
         })
     }
 
-    private fun quickTile(glyph: QuickGlyph, caption: String, spoken: String, click: () -> Unit): View {
+    private fun quickTile(
+        glyph: QuickGlyph,
+        caption: String,
+        spoken: String,
+        glass: Boolean = false,
+        click: () -> Unit
+    ): View {
         val theme = appearance.tiles ?: appearance.panel
-        val ink = theme.tileInk
+        val ink = if (glass) 0xFFFDFDFF.toInt() else theme.tileInk
         val showLabels = appearance.quickTileLabels
         val symbolSize = dp(if (showLabels) 25 else 28)
         return object : LinearLayout(wc) {
@@ -597,14 +614,17 @@ internal class PetWindow(
             isFocusable = true
             contentDescription = spoken
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            val surface = if (glass) QuickGlassDrawable(wc, 21, tint = false)
+                else PetSurfaceDrawable(wc, theme, 16, tile = true)
             background = RippleDrawable(ColorStateList.valueOf((ink and 0xFFFFFF) or 0x24000000),
-                PetSurfaceDrawable(wc, theme, 16, tile = true), null)
-            addView(QuickPanelIcon(wc, glyph, ink), LinearLayout.LayoutParams(symbolSize, symbolSize))
+                surface, if (glass) rounded(0xFFFFFFFF, 21) else null)
+            addView(QuickPanelIcon(wc, glyph, ink, outlined = glass), LinearLayout.LayoutParams(symbolSize, symbolSize))
             if (showLabels) {
                 addView(TextView(wc).apply {
                     text = caption
                     textSize = 11f
                     setTextColor(ink)
+                    if (glass) setShadowLayer(dp(2).toFloat(), 0f, 0f, 0xEE191A21.toInt())
                     gravity = Gravity.CENTER
                     isSingleLine = true
                     ellipsize = TextUtils.TruncateAt.END
@@ -616,19 +636,27 @@ internal class PetWindow(
         }
     }
 
-    private fun quickGrid() {
+    private fun quickWidth(): Int {
         val g = geometry()
-        val maxPanel = dp(if (g.wide) 310 else 350)
-        val available = minOf(g.right - g.left, maxPanel) - dp(24)
+        return minOf(g.right - g.left, dp(if (g.wide) 310 else 350)) - dp(24)
+    }
+
+    private fun quickGrid(
+        host: LinearLayout,
+        specs: List<QuickTileSpec>,
+        available: Int,
+        glass: Boolean = false
+    ) {
         val display = wc.resources.displayMetrics
         val fontScale = wc.resources.configuration.fontScale
         val columns = quickTileColumns(available / display.density, fontScale, appearance.quickTileLabels)
-        val tileHeight = dp(if (!appearance.quickTileLabels) 57 else if (fontScale >= 1.5f) 74 else 66)
-        for (group in quickTiles.chunked(columns)) {
+            .coerceAtMost(if (glass) 2 else 4)
+        val tileHeight = dp(if (!appearance.quickTileLabels) 57 else if (fontScale >= 1.5f) 74 else 63)
+        for (group in specs.chunked(columns)) {
             val gridRow = LinearLayout(wc).apply { orientation = LinearLayout.HORIZONTAL }
             for (i in 0 until columns) {
                 val spec = group.getOrNull(i)
-                val tile = if (spec == null) View(wc) else quickTile(spec.glyph, spec.caption, spec.spoken) {
+                val tile = if (spec == null) View(wc) else quickTile(spec.glyph, spec.caption, spec.spoken, glass) {
                     command(spec.action)
                     if (spec.action == TileAction.TIMER || spec.action == TileAction.STOPWATCH) {
                         page = 0
@@ -639,15 +667,52 @@ internal class PetWindow(
                     setMargins(dp(3), dp(3), dp(3), dp(3))
                 })
             }
-            card.addView(gridRow)
+            host.addView(gridRow)
         }
+    }
+
+    private fun glassLabel(text: String, sp: Float) = label(text, sp).apply {
+        setTextColor(0xFFFDFDFF.toInt())
+        setShadowLayer(dp(2).toFloat(), 0f, 0f, 0xEE191A21.toInt())
+        setPadding(dp(7), dp(4), dp(7), dp(3))
+        ViewCompat.setAccessibilityHeading(this, true)
+    }
+
+    private fun groupedGlassControls() {
+        val available = quickWidth()
+        val fontScale = wc.resources.configuration.fontScale
+        val halfWidth = available / 2 - dp(14)
+        val twoAcross = available >= dp(278) && quickTileColumns(
+            halfWidth / wc.resources.displayMetrics.density, fontScale, appearance.quickTileLabels
+        ) >= 2
+        val row = LinearLayout(wc).apply { orientation = if (twoAcross) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL }
+        val deviceActions = setOf(TileAction.INTERNET, TileAction.BLUETOOTH, TileAction.DISPLAY, TileAction.VOLUME)
+        val (device, tools) = quickTiles.partition { it.action in deviceActions }
+        val groupWidth = (if (twoAcross) available / 2 else available) - dp(14)
+        for ((title, specs) in listOf("Device" to device, "Pet tools" to tools)) {
+            val module = LinearLayout(wc).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(4), dp(2), dp(4), dp(4))
+                background = QuickGlassDrawable(wc, 24, tint = false)
+                addView(glassLabel(title, 12f))
+            }
+            quickGrid(module, specs, groupWidth, glass = true)
+            row.addView(module, (
+                if (twoAcross) LinearLayout.LayoutParams(0, -2, 1f)
+                else LinearLayout.LayoutParams(-1, -2)
+            ).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) })
+        }
+        card.addView(row)
     }
 
     private fun populatePanel() {
         card.removeAllViews()
         clockLine = null; batteryLine = null; batteryLevel = null; clockToggle = null
-        panel.background = PetSurfaceDrawable(wc, appearance.panel, 22)
-        if (page == 0 && active) {
+        val activityPage = page == 0 && active
+        val useGlass = !activityPage && appearance.quickClearGlass
+        quickGlass = if (useGlass) QuickGlassDrawable(wc, 30) else null
+        panel.background = quickGlass ?: PetSurfaceDrawable(wc, appearance.panel, 22)
+        if (activityPage) {
             val clock = snap.clock
             card.addView(label(if (clock?.kind == ClockKind.TIMER) "Timer" else if (clock != null) "Stopwatch" else "Battery", 17f))
             if (clock != null) {
@@ -661,13 +726,20 @@ internal class PetWindow(
             }
             row(button("Quick Settings") { page = 1; populatePanel() })
         } else {
-            card.addView(label("Mini Quick Settings", 17f))
-            quickGrid()
+            if (useGlass) {
+                card.addView(glassLabel("Mini Control Center", 15f))
+                groupedGlassControls()
+            } else {
+                card.addView(label("Mini Quick Settings", 17f))
+                quickGrid(card, quickTiles, quickWidth())
+            }
             if (active) card.addView(
-                quickTile(QuickGlyph.ACTIVITY, "Activity", "Show current activity") { page = 0; populatePanel() },
+                quickTile(QuickGlyph.ACTIVITY, "Activity", "Show current activity", useGlass) { page = 0; populatePanel() },
                 LinearLayout.LayoutParams(-1, dp(55)).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) }
             )
         }
+        panel.scrollTo(0, 0)
+        drawTransition()
         updateReadouts()
     }
 

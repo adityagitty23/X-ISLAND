@@ -113,3 +113,12 @@ The charging rim is driven by Android's active charging phase independently of k
 and the percentage ring toggle. It does not compete with an incoming-call animation. Battery Saver,
 reduced motion, and system-disabled animation pause the modulation; a genuinely charging rim
 can remain static. No additional scheduler, input permission, sensor, or pixel capture is added.
+
+
+### Clear Mini Control Center
+
+`PetWindow` reuses the existing dispatch and true Android actions. It builds two adaptive
+view groups and uses `QuickGlassDrawable` for local tint/rim layers. Only the tray reflection
+moves with expansion progress. The clear quick page overrides blur/dim while it is displayed;
+activity content and the themed fallback retain their settings and existing blur path. Original
+icons are painted above the material without observing other windows. No new service or sensor.

@@ -11,7 +11,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /** Project-drawn glyphs on the same 24-unit grid. No platform/SF Symbols assets. */
-internal class QuickPanelIcon(context: Context, private val glyph: QuickGlyph, ink: Int) : View(context) {
+internal class QuickPanelIcon(context: Context, private val glyph: QuickGlyph, ink: Int, outlined: Boolean = false) : View(context) {
     private val outline = Path()
     private val marks = Path()
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -22,6 +22,10 @@ internal class QuickPanelIcon(context: Context, private val glyph: QuickGlyph, i
         strokeJoin = Paint.Join.ROUND
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink }
+    private val keyline = if (outlined) Paint(stroke).apply {
+        color = 0xCF191A21.toInt()
+        strokeWidth = 3.05f
+    } else null
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -98,6 +102,7 @@ internal class QuickPanelIcon(context: Context, private val glyph: QuickGlyph, i
         val it = canvas.save()
         canvas.translate((width - size) / 2f, (height - size) / 2f)
         canvas.scale(size / 24f, size / 24f)
+        keyline?.let { canvas.drawPath(outline, it); canvas.drawPath(marks, it) }
         canvas.drawPath(outline, stroke)
         canvas.drawPath(marks, fill)
         canvas.restoreToCount(it)

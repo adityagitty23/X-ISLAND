@@ -36,6 +36,7 @@ internal object PetSettings {
             restoreAfterRestart = p.getBoolean("restoreAfterRestart", false),
             autoExpressions = p.getBoolean("autoExpressions", autoEyesMigration(p.getString("expression", null))),
             quickTileLabels = p.getBoolean("quickTileLabels", true),
+            quickClearGlass = p.getBoolean("quickClearGlass", true),
             bubble = get<PetTheme>(p.getString("bubble", null)),
             themeOutline = p.getBoolean("themeOutline", !p.contains("body")),
             eyeStyle = get<PetEyeStyle>(p.getString("eyeStyle", null)) ?: starter.eyeStyle,
@@ -76,6 +77,7 @@ internal object PetSettings {
             .putBoolean("restoreAfterRestart", value.restoreAfterRestart)
             .putBoolean("autoExpressions", value.autoExpressions)
             .putBoolean("quickTileLabels", value.quickTileLabels)
+            .putBoolean("quickClearGlass", value.quickClearGlass)
             .putString("bubble", value.bubble?.name).putBoolean("themeOutline", value.themeOutline)
             .putString("eyeStyle", value.eyeStyle.name).putInt("eyeSize", value.eyeSizePercent)
             .putInt("eyeSpacing", value.eyeSpacingPercent).putBoolean("cheekBlush", value.cheekBlush)
