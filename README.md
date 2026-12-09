@@ -4,6 +4,11 @@ A native, root-free floating Android companion for Nothing Phone (2) on Android 
 
 ## Current device-test milestone
 
+The app now opens to a five-tab Floating Dock: **Home** (preview and service status), **Customize**
+(character and materials), **Activities** (timer, stopwatch and battery), **Library** (theme presets
+and favourites), and **Settings** (permissions, notifications and gestures). The app's Peach Mochi
+palette stays separate from the floating pet's theme.
+
 - Floating Canvas pet with a Compose studio, 12 shape paths, 15 eye styles and 8 body motions.
 - Nine distinct visual finishes for the pet and panel surfaces, including dot matrix, paper grain, three glass treatments, jelly and cel shading. Choose a named Whole theme or mix body, eyes, panel, tiles and notification bubble independently. Optional theme/custom outline and soft back shadow.
 - New setups start with the Peach Mochi look. In **Character**, apply it to an existing install or tune eye style, size, spacing and blush independently.

@@ -4,6 +4,7 @@
 
 | Area | Status | Current behavior / remaining condition |
 |---|---|---|
+| Main app dashboard and navigation | Partial | Five working Compose destinations, default Floating Dock, independent Peach Mochi app palette, live service/permission/clock/battery readouts, and persistent favourites for nine built-in pet presets. Other layouts, complete modules, configurable app appearance and full studio pending |
 | User-controlled overlay | Implemented | Foreground service and stop action, hidden and non-touchable during sleep or lock, restores after unlock, safe bounds. Physical retest pending |
 | Whole-phone restart | Implemented, device verification pending | Optional boot restore, off by default; requires a previously started pet and overlay permission; OEM restrictions may block it |
 | Shapes, eyes, motion | Implemented | 12 body paths, 15 eye styles, eight selectable moves, no flips/spins/bottom shadows; Auto idle eye changes and supported real reactions; Kawaii Sparkle eye style independent of expression with real size and spacing controls and separately rendered adjustable blush; full face-style registry and activity-specific sequencing pending |

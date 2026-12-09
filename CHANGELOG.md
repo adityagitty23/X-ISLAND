@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-pet-alpha15
+
+- Organize working controls into Home, Customize, Activities, Library and Settings with the Floating Dock.
+- Add live home cards and actual timer, stopwatch and power readouts. The main app uses its own Peach Mochi palette without changing the floating pet's materials.
+- Apply any of the nine existing pet theme presets and persist favourites locally.
+- No overlay or notification behavior changes, or new permissions. Separate testing skipped as requested.
+
 ## 0.2.0-pet-alpha14
 
 - Add the optional Charging Energy Ring. It tracks the real battery percentage and pulses only while Android reports active charging.

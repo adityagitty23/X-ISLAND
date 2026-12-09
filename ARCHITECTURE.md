@@ -81,3 +81,14 @@ The optional `PetCanvas` ring advances only with the actual percentage and is st
 completion, in Battery Saver or with motion disabled. The overlay removes the ring on disconnect
 and hides it during an incoming-call animation so it cannot compete with the higher priority cue.
 No additional permission, polling, background worker or notification is added.
+
+### Five-destination main app
+
+`PetDashboard` owns a saved top-level route and per-tab scroll state. Compose draws a solid
+original-glyph Floating Dock, with a side placement in wide windows. Existing character and
+behavior controls feed `PetSettings`; the Settings tab hosts the unchanged notification tools.
+Home and Activities read the same `IslandStore` clock and service state. The visible Activity
+observes the protected Android battery broadcast only while started, independent of the overlay;
+there is no persistent battery history. Library's private preference set contains only names of
+favourited built-in theme presets. Applying one updates the real floating pet without recolouring
+the current app palette. No navigation or appearance change needs service restart.

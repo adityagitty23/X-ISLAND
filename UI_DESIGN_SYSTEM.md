@@ -22,4 +22,16 @@ Default dashboard modules: Live Pet Preview, Pet Enable/Disable, Current Theme, 
 - Guided first launch, optional permission flows, real status/diagnostics, gesture help, usable touch targets, directional navigation, accessible labels, TalkBack, contrast, system font scaling, portrait/landscape/tablet and reduced motion. No reliance on color alone.
 - Obtain the approved reference, implement with native rendering and functioning controls, build, install, compare real screenshots to the intended materials and geometry, correct differences, validate interactions, and record results. Physical Nothing Phone (2) validation is mandatory for final acceptance. Pay particular attention to Liquid Glass, Paper Comic, Hybrid Glass, Anime and Nothing OS.
 
-Alpha11 remains a functional Compose settings baseline. This document defines the target, not completed visuals.
+### Alpha15 implementation boundary
+
+- The five named destinations are functional. The original-icon Floating Dock sits below the
+  page on portrait phones and moves to the side at wider widths. The app uses the default
+  independent Peach Mochi palette, 24 dp card corners, 12 dp spacing and 20 dp screen padding.
+- Home shows the real pet preview, service and permission status, current theme, clock, battery,
+  shortcuts and favourite count. Activities shares the existing monotonic timer/stopwatch and
+  Android-reported power state. Library applies real built-in theme presets and persists
+  favourites locally. Settings retains all existing permission and notification tools.
+- This is one navigation layout and one reduced-motion-aware destination fade. It does not
+  implement the full Fluid Screen transition, the alternative layouts, all dashboard modules,
+  per-profile customization, independent palette switching, sync, or the other studio features
+  listed above. Accessibility and layout parity remain device-unverified.

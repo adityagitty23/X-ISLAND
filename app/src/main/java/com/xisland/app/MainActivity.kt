@@ -1,13 +1,17 @@
 package com.xisland.app
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import com.xisland.app.core.DevicePower
 import com.xisland.app.core.IslandStore
 import com.xisland.app.alerts.AlertDiagnostics
 import com.xisland.app.alerts.PetAlertFeed
@@ -29,6 +34,23 @@ import com.xisland.app.pet.PetSettings
 class MainActivity : ComponentActivity() {
     private var overlayAllowed by mutableStateOf(false)
     private var notificationAccess by mutableStateOf(false)
+    private var devicePower by mutableStateOf<DevicePower?>(null)
+    private val batteryReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_BATTERY_CHANGED) devicePower = DevicePower.fromBatteryBroadcast(intent)
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        ContextCompat.registerReceiver(this, batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED)?.let { devicePower = DevicePower.fromBatteryBroadcast(it) }
+    }
+
+    override fun onStop() {
+        unregisterReceiver(batteryReceiver)
+        super.onStop()
+    }
 
     private val notificationRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         startOverlay()
@@ -57,7 +79,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        val transparent = android.graphics.Color.TRANSPARENT
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(transparent, transparent),
+            navigationBarStyle = SystemBarStyle.light(transparent, transparent)
+        )
         IslandStore.load(applicationContext)
         PetSettings.load(applicationContext)
         PetAlertSettings.load(applicationContext)
@@ -66,6 +92,8 @@ class MainActivity : ComponentActivity() {
             PetDashboard(
                 overlayAllowed = overlayAllowed,
                 notificationAccess = notificationAccess,
+                devicePower = devicePower,
+                openOverlayAccess = ::openOverlaySettings,
                 openNotificationAccess = ::openNotificationAccess,
                 testPetPopup = ::testPetPopup,
                 setOverlay = { enabled ->

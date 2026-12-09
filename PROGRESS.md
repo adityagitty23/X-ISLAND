@@ -131,3 +131,16 @@ are respected; there is no new permission or background polling.
 Gradle assemble succeeded. Verified package/version, Android 16 target, the unchanged signer,
 16 KB ZIP alignment and the unchanged permissions list. Separate unit, lint, emulator and phone
 checks were not run per the owner's current direction. Rendering and hardware behavior are unverified.
+
+## Alpha15 five-destination dashboard (build-only milestone)
+
+The approved Home, Customize, Activities, Library and Settings destinations now have real
+content and the default Floating Dock. Home reflects live service, permission, theme,
+clock and power data. Customization and notification controls remain available in their new
+tabs; Activities uses the existing clock and battery state. Library can apply any of the nine
+built-in pet theme presets and save favourites locally. The app keeps its own Peach Mochi palette.
+The remaining navigation layouts, full dashboard and personalization studio are still pending.
+
+Gradle assembly completed. Verified package/version, Android 16 target, the matching signer,
+16 KB ZIP alignment and an unchanged Android permission list. Unit, lint, emulator and phone
+checks were not run at the owner's request. Physical layout and gesture verification remain open.

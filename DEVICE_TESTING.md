@@ -140,3 +140,14 @@ Aditya confirmed the alpha06 quiet test displayed a bubble on his Nothing Phone 
   and the connected battery summary does not displace the existing timer controls.
 - Check ring legibility over light and dark apps, minimum/default/max pet size, portrait/landscape,
   incoming call priority, and static behavior with reduced motion or Battery Saver enabled.
+
+## Alpha15 dashboard checks (deferred by request)
+
+- Verify Dock tabs and Back behavior, including a large font size and a narrow/wide window.
+  Check readable, correctly labelled targets and that each tab retains its scroll position.
+- Verify start/stop and permissions are accurate in Home, Settings can still run the actual
+  quiet notification diagnostic, and previously saved pet and notification preferences survive.
+- Use the timer and stopwatch from Activities, verify matching values on the overlay, and check
+  real battery changes when the overlay is off. Verify theme favourites survive restart and
+  applying a pet theme does not recolour the app shell. Inspect the 300 ms destination fade and
+  reduced-motion behavior from the rendered APK.
