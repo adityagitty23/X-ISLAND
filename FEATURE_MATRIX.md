@@ -6,7 +6,7 @@
 |---|---|---|
 | User-controlled overlay | Implemented | Foreground service and stop action, hidden and non-touchable during sleep or lock, restores after unlock, safe bounds. Physical retest pending |
 | Whole-phone restart | Implemented, device verification pending | Optional boot restore, off by default; requires a previously started pet and overlay permission; OEM restrictions may block it |
-| Shapes, eyes, motion | Implemented | 12 body paths, 15 eye styles, eight selectable moves, no flips/spins/bottom shadows; Auto idle eye changes and supported real reactions; full activity-specific expression sequencing pending |
+| Shapes, eyes, motion | Implemented | 12 body paths, 15 eye styles, eight selectable moves, no flips/spins/bottom shadows; Auto idle eye changes and supported real reactions; Kawaii Sparkle eye style independent of expression with real size and spacing controls and separately rendered adjustable blush; full face-style registry and activity-specific sequencing pending |
 | Portrait and landscape | Implemented, device verification pending | Separate normalized positions and adaptive panel placement |
 | Gestures | Implemented, device verification pending | Single, configurable double, triple-unlock, edit-only drag, outside save/close, hold, page swipe for available active/tools pages |
 | Themes and character customization | Partial | Nine named defaults; real first-pass materials with refined paper, mono, jelly, dark and facial details; coordinated picker, separate body, eyes, panel, tiles and notification bubble. Full appearance validation, 29 alternatives, custom textures and full component controls are pending. See [THEME_SPECIFICATION](THEME_SPECIFICATION.md) |

@@ -26,6 +26,27 @@ internal enum class PetTheme(
     val tileInk: Int = readableInk(surfaceInk.toInt(), tile.toInt())
 }
 
+internal enum class PetEyeStyle(val label: String) {
+    THEME("Follow theme"), KAWAII_SPARKLE("Kawaii Sparkle")
+}
+
+internal val EyeSizeRange = 60..140
+internal val EyeSpacingRange = 70..130
+internal val CheekSizeRange = 60..140
+internal val BlushIntensityRange = 0..100
+
+internal fun eyeCenterX(index: Int, spacingPercent: Int, style: PetEyeStyle): Float {
+    val halfSpacing = if (style == PetEyeStyle.KAWAII_SPARKLE) 12f else 15f
+    return 50f + (if (index == 0) -1f else 1f) * halfSpacing *
+        spacingPercent.coerceIn(EyeSpacingRange) / 100f
+}
+
+internal fun themeUsedBlush(theme: PetTheme): Boolean =
+    theme == PetTheme.PAPER || theme == PetTheme.PASTEL || theme == PetTheme.ANIME
+
+internal fun scaledBlushAlpha(base: Int, strength: Int): Int =
+    (base.coerceIn(0, 255) * strength.coerceIn(BlushIntensityRange) / 100f).roundToInt()
+
 internal enum class PetEye(val label: String) {
     BLINK("Natural blink"), CURIOUS("Curious look"), HAPPY("Happy eyes"), SLEEPY("Sleepy eyes"),
     SURPRISE("Surprised"), WINK("Playful wink"), HEART("Heart eyes"), STAR("Star eyes"),
@@ -43,11 +64,11 @@ internal enum class PetShortcut(val label: String) {
 }
 
 internal data class PetAppearance(
-    val body: PetTheme = PetTheme.PAPER,
+    val body: PetTheme = PetTheme.PASTEL,
     val eyes: PetTheme? = null,
-    val panel: PetTheme = PetTheme.PAPER,
+    val panel: PetTheme = PetTheme.PASTEL,
     val tiles: PetTheme? = null,
-    val shape: PetShape = PetShape.JELLY_BLOB,
+    val shape: PetShape = PetShape.MOCHI,
     val expression: PetEye = PetEye.BLINK,
     val motion: PetMotion = PetMotion.BREATHE,
     val sizeDp: Int = 74,
@@ -60,7 +81,13 @@ internal data class PetAppearance(
     val autoExpressions: Boolean = true,
     val quickTileLabels: Boolean = true,
     val bubble: PetTheme? = null,
-    val themeOutline: Boolean = true
+    val themeOutline: Boolean = true,
+    val eyeStyle: PetEyeStyle = PetEyeStyle.KAWAII_SPARKLE,
+    val eyeSizePercent: Int = 100,
+    val eyeSpacingPercent: Int = 100,
+    val cheekBlush: Boolean = true,
+    val cheekSizePercent: Int = 100,
+    val blushIntensity: Int = 80
 ) {
     val bubbleTheme: PetTheme get() = bubble ?: panel
     val coordinatedTheme: PetTheme?
@@ -69,7 +96,18 @@ internal data class PetAppearance(
     // A coordinated theme intentionally sets all linked surfaces but leaves user behavior alone.
     fun withCoordinatedTheme(theme: PetTheme) =
         copy(body = theme, eyes = null, panel = theme, tiles = null, bubble = null)
+
+    fun withMochiLook() = withCoordinatedTheme(PetTheme.PASTEL).copy(
+        shape = PetShape.MOCHI, eyeStyle = PetEyeStyle.KAWAII_SPARKLE,
+        eyeSizePercent = 100, eyeSpacingPercent = 100, cheekBlush = true, cheekSizePercent = 100, blushIntensity = 80
+    )
 }
+
+internal fun initialPetAppearance(hasSavedCustomization: Boolean): PetAppearance =
+    if (hasSavedCustomization) PetAppearance(body = PetTheme.PAPER, panel = PetTheme.PAPER,
+        shape = PetShape.JELLY_BLOB, eyeStyle = PetEyeStyle.THEME, blushIntensity = 100)
+    else PetAppearance()
+
 internal data class PetAnchor(val x: Float, val y: Float) {
     companion object { val Default = PetAnchor(.5f, 0f) }
 }

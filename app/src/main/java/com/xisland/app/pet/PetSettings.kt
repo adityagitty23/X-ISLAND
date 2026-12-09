@@ -14,12 +14,17 @@ internal object PetSettings {
     fun load(context: Context) {
         if (initialized) return
         val p = prefs(context)
+        val legacy = p.contains("body") || p.contains("shape")
+        val starter = initialPetAppearance(legacy)
+        val body = get<PetTheme>(p.getString("body", null)) ?: starter.body
+        val eyes = get<PetTheme>(p.getString("eyes", null))
+        val previousBlush = !legacy || themeUsedBlush(eyes ?: body)
         mutable.value = PetAppearance(
-            body = get<PetTheme>(p.getString("body", null)) ?: PetTheme.PAPER,
-            eyes = get<PetTheme>(p.getString("eyes", null)),
-            panel = get<PetTheme>(p.getString("panel", null)) ?: PetTheme.PAPER,
+            body = body,
+            eyes = eyes,
+            panel = get<PetTheme>(p.getString("panel", null)) ?: starter.panel,
             tiles = get<PetTheme>(p.getString("tiles", null)),
-            shape = get<PetShape>(p.getString("shape", null)) ?: PetShape.JELLY_BLOB,
+            shape = get<PetShape>(p.getString("shape", null)) ?: starter.shape,
             expression = get<PetEye>(p.getString("expression", null)) ?: PetEye.BLINK,
             motion = get<PetMotion>(p.getString("motion", null)) ?: PetMotion.BREATHE,
             sizeDp = p.getInt("size", 74).coerceIn(50, 92),
@@ -32,7 +37,13 @@ internal object PetSettings {
             autoExpressions = p.getBoolean("autoExpressions", autoEyesMigration(p.getString("expression", null))),
             quickTileLabels = p.getBoolean("quickTileLabels", true),
             bubble = get<PetTheme>(p.getString("bubble", null)),
-            themeOutline = p.getBoolean("themeOutline", !p.contains("body"))
+            themeOutline = p.getBoolean("themeOutline", !p.contains("body")),
+            eyeStyle = get<PetEyeStyle>(p.getString("eyeStyle", null)) ?: starter.eyeStyle,
+            eyeSizePercent = p.getInt("eyeSize", starter.eyeSizePercent).coerceIn(EyeSizeRange),
+            eyeSpacingPercent = p.getInt("eyeSpacing", starter.eyeSpacingPercent).coerceIn(EyeSpacingRange),
+            cheekBlush = p.getBoolean("cheekBlush", previousBlush),
+            cheekSizePercent = p.getInt("cheekSize", starter.cheekSizePercent).coerceIn(CheekSizeRange),
+            blushIntensity = p.getInt("blushIntensity", starter.blushIntensity).coerceIn(BlushIntensityRange)
         )
         initialized = true
     }
@@ -50,6 +61,9 @@ internal object PetSettings {
             .putBoolean("autoExpressions", value.autoExpressions)
             .putBoolean("quickTileLabels", value.quickTileLabels)
             .putString("bubble", value.bubble?.name).putBoolean("themeOutline", value.themeOutline)
+            .putString("eyeStyle", value.eyeStyle.name).putInt("eyeSize", value.eyeSizePercent)
+            .putInt("eyeSpacing", value.eyeSpacingPercent).putBoolean("cheekBlush", value.cheekBlush)
+            .putInt("cheekSize", value.cheekSizePercent).putInt("blushIntensity", value.blushIntensity)
         if (value.outline == null) editor.remove("outline") else editor.putInt("outline", value.outline)
         editor.apply()
     }

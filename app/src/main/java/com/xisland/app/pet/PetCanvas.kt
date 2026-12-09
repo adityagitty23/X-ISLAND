@@ -25,7 +25,7 @@ internal enum class PetShape(val label: String, pathData: String) {
     GHOST("Ghost", "M12 85 V43 A38 38 0 0 1 88 43 V85 Q77 95 68 82 Q50 99 34 82 Q22 96 12 85Z"),
     CAT("Cat", "M12 48 L10 10 L38 27 Q50 20 62 27 L90 10 L88 48 C108 103 -8 103 12 48Z"),
     BUNNY("Bunny", "M28 40 C4 -5 34 -8 42 38 L58 38 C66 -8 96 -5 72 40 C110 94 -10 110 28 40Z"),
-    MOCHI("Mochi", "M50 26 C110 26 110 90 50 90 C-10 90 -10 26 50 26"),
+    MOCHI("Mochi", "M50 12 C75 12 91 33 91 59 Q91 89 50 89 Q9 89 9 59 C9 33 25 12 50 12Z"),
     TINY_ROBOT("Tiny Robot", "M44 17 V7 H56 V17 H76 Q92 17 92 34 V76 Q92 89 76 89 H24 Q8 89 8 76 V34 Q8 17 24 17Z"),
     WATER_DROP("Water Drop", "M50 4 C62 28 92 43 92 63 A42 33 0 0 1 8 63 C8 43 38 28 50 4Z"),
     STAR_PET("Star Pet", "M50 3 Q55 3 65 32 L94 35 Q103 39 80 60 L86 89 Q86 97 50 78 L14 94 Q8 92 20 60 L1 39 Q1 34 35 32Z"),
@@ -45,11 +45,13 @@ internal class PetCanvas(context: Context) : View(context) {
     private val start = SystemClock.uptimeMillis()
     private var reactionAt: Long? = null
     private var idleSince = start
-    private var bodyFinish = finishFor(PetTheme.PAPER)
+    private val startAppearance = PetAppearance()
+    private var bodyFinish = finishFor(startAppearance.body)
     private var bodyDetail = MaterialDetails(bodyFinish, 1f)
-    private var gradient = materialGradient(bodyFinish, PetTheme.PAPER.body.toInt(), 100f, 100f)
-    private var bodyOutline = PetAppearance().bodyOutline()
-    private var faceInk = readableInk(PetTheme.PAPER.ink.toInt(), PetTheme.PAPER.body.toInt())
+    private var gradient = materialGradient(bodyFinish, startAppearance.body.body.toInt(), 100f, 100f)
+    private var bodyOutline = startAppearance.bodyOutline()
+    private var faceInk = readableInk(startAppearance.body.ink.toInt(), startAppearance.body.body.toInt())
+    private var eyeHighlightInk = readableInk(Color.WHITE, faceInk)
     private val power = context.getSystemService(PowerManager::class.java)
     private val shader by lazy {
         runCatching {
@@ -69,7 +71,7 @@ internal class PetCanvas(context: Context) : View(context) {
         }.getOrNull()
     }
 
-    var appearance = PetAppearance()
+    var appearance = startAppearance
         set(value) {
             if (field.autoExpressions != value.autoExpressions) idleSince = SystemClock.uptimeMillis()
             if (field.body != value.body) {
@@ -79,6 +81,7 @@ internal class PetCanvas(context: Context) : View(context) {
             }
             if (field.body != value.body || field.eyes != value.eyes) {
                 faceInk = readableInk((value.eyes ?: value.body).ink.toInt(), value.body.body.toInt())
+                eyeHighlightInk = readableInk(Color.WHITE, faceInk)
             }
             bodyOutline = value.bodyOutline()
             field = value
@@ -154,7 +157,8 @@ internal class PetCanvas(context: Context) : View(context) {
         }
         val faceOffset = when (appearance.shape) {
             PetShape.BUNNY -> 9f
-            PetShape.WATER_DROP, PetShape.MOCHI -> 5f
+            PetShape.WATER_DROP -> 5f
+            PetShape.MOCHI -> 2f
             else -> 0f
         }
         canvas.save()
@@ -162,12 +166,14 @@ internal class PetCanvas(context: Context) : View(context) {
         canvas.translate(0f, faceOffset)
         val eyeFrame = chooseEyeFrame(appearance.expression, appearance.autoExpressions, noMotion,
             reaction, pulse > .28f, now - idleSince)
+        drawCheeks(canvas)
+        drawMouth(canvas, eyeFrame.current, faceInk)
         val previous = eyeFrame.previous
         if (previous != null && previous != eyeFrame.current) {
             val incoming = (eyeFrame.mix * 255).toInt().coerceIn(0, 255)
             drawEyeLayer(canvas, previous, faceInk, t, 255 - incoming)
             drawEyeLayer(canvas, eyeFrame.current, faceInk, t, incoming)
-        } else face(canvas, eyeFrame.current, faceInk, t)
+        } else drawEyes(canvas, eyeFrame.current, faceInk, t)
         canvas.restore()
         canvas.restore()
         if (!noMotion && isShown && windowVisibility == VISIBLE) {
@@ -178,48 +184,67 @@ internal class PetCanvas(context: Context) : View(context) {
 
     private fun drawEyeLayer(canvas: Canvas, eye: PetEye, ink: Int, t: Float, alpha: Int) {
         if (alpha == 0) return
-        val n = canvas.saveLayerAlpha(2f, 22f, 98f, 77f, alpha)
-        face(canvas, eye, ink, t)
+        val n = canvas.saveLayerAlpha(0f, 16f, 100f, 72f, alpha)
+        drawEyes(canvas, eye, ink, t)
         canvas.restoreToCount(n)
     }
 
-    private fun face(canvas: Canvas, eye: PetEye, ink: Int, t: Float) {
+    private fun drawCheeks(canvas: Canvas) {
+        if (!appearance.cheekBlush || appearance.blushIntensity == 0) return
+        val color = when (appearance.eyes ?: appearance.body) {
+            PetTheme.PAPER -> 0x65D79297
+            PetTheme.PASTEL -> 0x96E69BA8.toInt()
+            PetTheme.ANIME -> 0xA0E581A8.toInt()
+            else -> 0x83E69BA8.toInt()
+        }
+        fill.color = color
+        fill.alpha = scaledBlushAlpha(Color.alpha(color), appearance.blushIntensity)
+        val size = appearance.cheekSizePercent.coerceIn(CheekSizeRange) / 100f
+        oval(canvas, 25f, 58f, 6.5f * size, 3.5f * size)
+        oval(canvas, 75f, 58f, 6.5f * size, 3.5f * size)
+    }
+
+    private fun drawMouth(canvas: Canvas, eye: PetEye, ink: Int) {
+        stroke.strokeWidth = 2.6f
+        stroke.color = ink
+        motif.rewind()
+        motif.moveTo(43f, 63f)
+        motif.quadTo(50f, if (eye == PetEye.SAD) 59f else 71f, 57f, 63f)
+        canvas.drawPath(motif, stroke)
+    }
+
+    private fun drawEyes(canvas: Canvas, eye: PetEye, ink: Int, t: Float) {
         stroke.strokeWidth = 2.8f
         stroke.color = ink
         val faceTheme = appearance.eyes ?: appearance.body
-        val blush = when (faceTheme) {
-            PetTheme.PAPER -> 0x65D79297
-            PetTheme.PASTEL -> 0x78D98880
-            PetTheme.ANIME -> 0xA0E581A8.toInt()
-            else -> 0
-        }
-        if (blush != 0) {
-            fill.color = blush
-            canvas.drawOval(18f, 53f, 32f, 61f, fill)
-            canvas.drawOval(68f, 53f, 82f, 61f, fill)
-        }
-        motif.rewind()
-        motif.moveTo(43f, 61f)
-        motif.quadTo(50f, if (eye == PetEye.SAD) 57f else 70f, 57f, 61f)
-        canvas.drawPath(motif, stroke)
+        val style = appearance.eyeStyle
+        val sparkle = style == PetEyeStyle.KAWAII_SPARKLE
+        val scale = appearance.eyeSizePercent.coerceIn(EyeSizeRange) / 100f
         if (eye == PetEye.SCAN) {
+            val n = canvas.save()
+            canvas.scale(scale, scale, 50f, 43f)
             fill.color = 0xFF211D27.toInt()
-            canvas.drawRoundRect(27f, 33f, 73f, 53f, 7f, 7f, fill)
+            val scanSpacing = (appearance.eyeSpacingPercent.coerceIn(EyeSpacingRange) / 100f) * 12.5f
+            canvas.drawRoundRect(50f - scanSpacing - 10.5f, 33f, 50f + scanSpacing + 10.5f, 53f, 7f, 7f, fill)
             fill.color = 0xFF8BE7CA.toInt()
             val y = 41f + 3f * sin(t * 3f)
-            canvas.drawRoundRect(32f, y, 43f, y + 3f, 2f, 2f, fill)
-            canvas.drawRoundRect(57f, y, 68f, y + 3f, 2f, 2f, fill)
+            canvas.drawRoundRect(44.5f - scanSpacing, y, 55.5f - scanSpacing, y + 3f, 2f, 2f, fill)
+            canvas.drawRoundRect(44.5f + scanSpacing, y, 55.5f + scanSpacing, y + 3f, 2f, 2f, fill)
+            canvas.restoreToCount(n)
             return
         }
         for (i in 0..1) {
-            val x = if (i == 0) 35f else 65f
+            val x = eyeCenterX(i, appearance.eyeSpacingPercent, style)
             val y = 44f
+            val frame = canvas.save()
+            canvas.scale(scale, scale, x, y)
             val blink = if ((t + .4f) % 4.2f > 4.02f) 1.3f else 7.8f
             fill.color = ink
             motif.rewind()
             when (eye) {
-                PetEye.BLINK -> when (faceTheme) {
-                    PetTheme.NOTHING -> if (blink < 2f) {
+                PetEye.BLINK -> when {
+                    sparkle -> styledOval(canvas, x, y, 6.0f, if (blink < 2f) blink else 9.8f, true)
+                    faceTheme == PetTheme.NOTHING -> if (blink < 2f) {
                         for (col in -1..1) canvas.drawCircle(x + col * 3.3f, y, 1.1f, fill)
                     } else {
                         for (row in -2..2) for (col in -1..1) {
@@ -227,18 +252,19 @@ internal class PetCanvas(context: Context) : View(context) {
                             canvas.drawCircle(x + col * 3.3f, y + row * 3.3f, 1.05f, fill)
                         }
                     }
-                    PetTheme.ANIME -> if (blink < 2f) oval(canvas, x, y, 5.4f, blink) else {
+                    faceTheme == PetTheme.ANIME -> if (blink < 2f) oval(canvas, x, y, 5.4f, blink) else {
                         oval(canvas, x, y, 6.5f, 9.7f)
-                        fill.color = Color.WHITE
+                        fill.color = eyeHighlightInk
                         canvas.drawCircle(x - 1.8f, y - 3.4f, 2.0f, fill)
                         canvas.drawCircle(x + 2.0f, y + 2.3f, .85f, fill)
                     }
                     else -> oval(canvas, x, y, 4.6f, blink)
                 }
-                PetEye.CURIOUS -> oval(canvas, x + sin(t * 2.5f) * 2.5f, y - 1f, 4.8f, if (i == 0) 8.5f else 6.5f)
-                PetEye.SURPRISE -> oval(canvas, x, y - 2f, 6.3f, 10.5f)
+                PetEye.CURIOUS -> styledOval(canvas, x + sin(t * 2.5f) * 2.5f, y - 1f,
+                    if (sparkle) 5.4f else 4.8f, if (i == 0) 8.5f else 6.5f, sparkle)
+                PetEye.SURPRISE -> styledOval(canvas, x, y - 2f, 6.3f, 10.5f, sparkle)
                 PetEye.HAPPY, PetEye.SLEEPY, PetEye.WINK -> {
-                    if (eye == PetEye.WINK && i == 1) oval(canvas, x, y, 5f, 7.5f)
+                    if (eye == PetEye.WINK && i == 1) styledOval(canvas, x, y, 5f, 7.5f, sparkle)
                     else {
                         val bend = if (eye == PetEye.SLEEPY) 6f else -8f
                         motif.moveTo(x - 6f, y + 2f); motif.quadTo(x, y + bend, x + 6f, y + 2f)
@@ -285,7 +311,16 @@ internal class PetCanvas(context: Context) : View(context) {
                 }
                 PetEye.SCAN -> Unit
             }
+            canvas.restoreToCount(frame)
         }
+    }
+
+    private fun styledOval(canvas: Canvas, x: Float, y: Float, a: Float, b: Float, sparkle: Boolean) {
+        oval(canvas, x, y, a, b)
+        if (!sparkle || b < 3f) return
+        fill.color = eyeHighlightInk
+        canvas.drawCircle(x - a * .32f, y - b * .36f, min(a * .40f, b * .32f), fill)
+        canvas.drawCircle(x + a * .41f, y + b * .36f, min(a * .23f, b * .18f), fill)
     }
 
     private fun oval(canvas: Canvas, x: Float, y: Float, a: Float, b: Float) =

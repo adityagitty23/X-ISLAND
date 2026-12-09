@@ -31,6 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xisland.app.core.IslandStore
@@ -76,6 +78,17 @@ internal fun PetDashboard(overlayAllowed: Boolean, notificationAccess: Boolean,
                     NotificationStudio(notificationAccess, openNotificationAccess, testPetPopup)
                     Text("Character", style = MaterialTheme.typography.titleLarge)
                     Selector("Body shape", a.shape.label, PetShape.entries.map { it.label }) { update(a.copy(shape = PetShape.entries[it])) }
+                    OutlinedButton(onClick = { update(a.withMochiLook()) }) { Text("Apply Peach Mochi look") }
+                    Selector("Eye style", a.eyeStyle.label, PetEyeStyle.entries.map { it.label }) {
+                        update(a.copy(eyeStyle = PetEyeStyle.entries[it]))
+                    }
+                    PercentSetting("Eye size", a.eyeSizePercent, EyeSizeRange) { update(a.copy(eyeSizePercent = it)) }
+                    PercentSetting("Eye spacing", a.eyeSpacingPercent, EyeSpacingRange) { update(a.copy(eyeSpacingPercent = it)) }
+                    Toggle("Cheek blush", a.cheekBlush) { update(a.copy(cheekBlush = it)) }
+                    if (a.cheekBlush) {
+                        PercentSetting("Blush intensity", a.blushIntensity, BlushIntensityRange) { update(a.copy(blushIntensity = it)) }
+                        PercentSetting("Cheek size", a.cheekSizePercent, CheekSizeRange) { update(a.copy(cheekSizePercent = it)) }
+                    }
                     Selector("Eye expression", if (a.autoExpressions) "Auto" else a.expression.label,
                         listOf("Auto") + PetEye.entries.map { it.label }) { choice ->
                         if (choice == 0) update(a.copy(autoExpressions = true))
@@ -127,6 +140,13 @@ internal fun PetDashboard(overlayAllowed: Boolean, notificationAccess: Boolean,
             }
         }
     }
+}
+
+@Composable
+private fun PercentSetting(label: String, value: Int, range: IntRange, set: (Int) -> Unit) {
+    Text("$label: $value%")
+    Slider(value.toFloat(), { next -> set(next.roundToInt()) },
+        modifier = Modifier.semantics { contentDescription = label }, valueRange = range.first.toFloat()..range.last.toFloat())
 }
 
 @Composable

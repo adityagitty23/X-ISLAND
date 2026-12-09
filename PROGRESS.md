@@ -96,3 +96,14 @@ are documented separately from working features.
 Gradle assemble, 68 unit tests and Android lint passed. Verified package/version, Android 16 target,
 matching signer, 16 KB alignment and unchanged permissions. Real multi-app popup delivery still
 requires Nothing Phone (2) validation; the prior quiet test only verified the local diagnostic.
+
+## Alpha12 Mochi starter and independent face settings
+
+Fresh setups start with Peach Mochi, the approved rounded Mochi body and Kawaii Sparkle eyes.
+Eye style is independent of Auto and fixed expressions, with separate size/spacing and blush
+settings. Cheeks, mouth and eye layers now render separately. The explicit Peach Mochi look
+button changes appearance without resetting controls, position, or notification settings.
+
+Gradle assemble, 73 unit tests and Android lint passed. Verified package/version, Android 16 target,
+signer continuity, 16 KB alignment and unchanged permissions. On-device design fidelity and real
+notification delivery remain open acceptance checks.

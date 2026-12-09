@@ -119,3 +119,15 @@ Aditya confirmed the alpha06 quiet test displayed a bubble on his Nothing Phone 
 3. Open Choose apps, search and disable only one app, then tap Save. Retest that app and another app. Deselect all plus Save should include neither present nor future apps; enable only one and retest. Select all plus Save should reset app exceptions.
 4. Update over alpha10 with a selected allowlist. Verify its switches, global Off, and the existing privacy choices are preserved. Select all in this case to adopt the new default policy deliberately.
 5. Validate quiet self-test, real alert delivery, privacy/profile exclusion, unlocked preview and the optional WhatsApp reply separately. Do not use a personal screenshot containing message text as routine evidence.
+
+## Alpha12 starter look and face controls (not yet executed on device)
+
+- Verify the fresh-install look matches the approved Mochi silhouette, peach matte finish, two
+  readable eye highlights, balanced 100% size/spacing and soft 80% blush at the minimum and
+  maximum overlay sizes. Inspect it over both light and dark apps.
+- Update over an alpha with an existing Mix theme: confirm its chosen look and fixed/Auto expression
+  remain. Apply the Peach Mochi look deliberately and verify it does not change gestures or position.
+- Change eye size and spacing while controlling cheek size and intensity separately. Confirm blink,
+  wink, curiosity and real activity reactions still work; cheeks do not disappear during eye fades.
+- Record actual screenshots in portrait and landscape, compare to the approved reference, and retain
+  any visual discrepancies as open acceptance items. Recheck device readability and TalkBack.

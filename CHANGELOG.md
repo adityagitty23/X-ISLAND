@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-pet-alpha12
+
+- Fresh installs start with the approved Peach Mochi pet: Mochi body, Pastel Jelly surfaces, Kawaii Sparkle eyes, 100% eye size and spacing, and adjustable blush at 80%.
+- Add separate eye style, eye size and spacing, cheek visibility, cheek size, and blush intensity; preserve Auto and activity expressions.
+- Apply Peach Mochi look without resetting gesture, service or motion settings. Existing custom settings are otherwise preserved.
+- Separate eye, mouth and cheek rendering so an eye transition no longer fades the cheeks.
+
 ## 0.2.0-pet-alpha11
 
 - Fresh setups mirror eligible new alerts from all apps after Notification access and a running pet, including newly installed apps.
