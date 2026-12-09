@@ -92,3 +92,14 @@ observes the protected Android battery broadcast only while started, independent
 there is no persistent battery history. Library's private preference set contains only names of
 favourited built-in theme presets. Applying one updates the real floating pet without recolouring
 the current app palette. No navigation or appearance change needs service restart.
+
+### Shape-local lights
+
+`PetLight` stores stable style and local adjustment preferences separately from the coordinated
+palette in `PetAppearance`. `PetLightingRenderer` precomputes native Gradient/Paint layers
+when those values change, so frames do not build new gradients or allocate texture buffers.
+Compose preview and service both render the same Canvas path. The halo is clipped outside the
+moving silhouette, while lit fills and rim accents are drawn within it, before texture/outline
+and face layers. Flat Matte omits body specular art but retains texture patterns; default
+Natural Diffuse protects an AMOLED pure-black fill. No camera, ambient sensor, wallpaper
+sampling or cross-app optical refraction is invoked by this milestone.

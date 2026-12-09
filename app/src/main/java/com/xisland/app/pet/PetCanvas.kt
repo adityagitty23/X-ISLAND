@@ -52,6 +52,7 @@ internal class PetCanvas(context: Context) : View(context) {
     private var reactionAt: Long? = null
     private var idleSince = start
     private val startAppearance = PetAppearance()
+    private var lighting = PetLightingRenderer(startAppearance.lighting, startAppearance.body)
     private var bodyFinish = finishFor(startAppearance.body)
     private var bodyDetail = MaterialDetails(bodyFinish, 1f)
     private var gradient = materialGradient(bodyFinish, startAppearance.body.body.toInt(), 100f, 100f)
@@ -86,6 +87,9 @@ internal class PetCanvas(context: Context) : View(context) {
                 bodyDetail = MaterialDetails(bodyFinish, 1f)
                 gradient = materialGradient(bodyFinish, value.body.body.toInt(), 100f, 100f)
                 energyColor = readableInk(value.body.accent.toInt(), 0xFF1C1621.toInt())
+            }
+            if (field.body != value.body || field.lighting != value.lighting) {
+                lighting = PetLightingRenderer(value.lighting, value.body)
             }
             if (field.body != value.body || field.eyes != value.eyes) {
                 faceInk = readableInk((value.eyes ?: value.body).ink.toInt(), value.body.body.toInt())
@@ -152,9 +156,10 @@ internal class PetCanvas(context: Context) : View(context) {
                 canvas.drawPath(shape, stroke)
             }
         }
+        lighting.drawHalo(canvas, shape)
         val theme = appearance.body
         fill.color = theme.body.toInt()
-        val bodyShader = if (theme.glass > 0f && canvas.isHardwareAccelerated) {
+        val bodyShader = if (lighting.matte) null else if (theme.glass > 0f && canvas.isHardwareAccelerated) {
             shader?.apply {
                 val color = theme.body.toInt()
                 setFloatUniform("pigment", Color.red(color) / 255f, Color.green(color) / 255f,
@@ -171,9 +176,10 @@ internal class PetCanvas(context: Context) : View(context) {
         if (bodyShader != null) fill.alpha = 255
         canvas.drawPath(shape, fill)
         fill.shader = null
+        lighting.drawLight(canvas, shape)
         canvas.save()
         canvas.clipPath(shape)
-        bodyDetail.draw(canvas, 100f, 100f)
+        bodyDetail.draw(canvas, 100f, 100f, matte = lighting.matte)
         canvas.restore()
         bodyOutline?.let {
             stroke.color = it.color

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-pet-alpha16
+
+- Add all 12 approved static lighting styles to Customize with a shared live pet preview.
+- Store adjustable intensity, direction, softness, rear glow and separate key/fill/glow colours. Reset only lighting to Natural Diffuse at 65%, 315°, softness 70%, rear glow 30%.
+- Apply local Canvas lighting without replacing the theme, moving the pet, adding a ground shadow or capturing the screen. No Android permission change.
+- Compile and sign without unit, lint, emulator or phone tests, as requested.
+
 ## 0.2.0-pet-alpha15
 
 - Organize working controls into Home, Customize, Activities, Library and Settings with the Floating Dock.

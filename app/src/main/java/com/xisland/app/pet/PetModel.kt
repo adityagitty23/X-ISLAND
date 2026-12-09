@@ -89,6 +89,7 @@ internal data class PetAppearance(
     val cheekSizePercent: Int = 100,
     val blushIntensity: Int = 80,
     val chargingEnergyRing: Boolean = true,
+    val lighting: PetLight = PetLight(),
 ) {
     val bubbleTheme: PetTheme get() = bubble ?: panel
     val coordinatedTheme: PetTheme?

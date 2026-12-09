@@ -44,7 +44,19 @@ internal object PetSettings {
             cheekBlush = p.getBoolean("cheekBlush", previousBlush),
             cheekSizePercent = p.getInt("cheekSize", starter.cheekSizePercent).coerceIn(CheekSizeRange),
             blushIntensity = p.getInt("blushIntensity", starter.blushIntensity).coerceIn(BlushIntensityRange),
-            chargingEnergyRing = p.getBoolean("chargingEnergyRing", starter.chargingEnergyRing)
+            chargingEnergyRing = p.getBoolean("chargingEnergyRing", starter.chargingEnergyRing),
+            lighting = PetLight().let { light ->
+                light.copy(
+                    style = get<LightingStyle>(p.getString("lightStyle", null)) ?: light.style,
+                    intensity = p.getInt("lightIntensity", light.intensity).coerceIn(0, 100),
+                    direction = p.getInt("lightDirection", light.direction).coerceIn(0, 359),
+                    softness = p.getInt("lightSoftness", light.softness).coerceIn(0, 100),
+                    rearGlow = p.getInt("lightRearGlow", light.rearGlow).coerceIn(0, 100),
+                    keyColour = p.getInt("lightKeyColour", light.keyColour),
+                    fillColour = p.getInt("lightFillColour", light.fillColour),
+                    glowColour = p.getInt("lightGlowColour", light.glowColour)
+                )
+            }
         )
         initialized = true
     }
@@ -66,6 +78,11 @@ internal object PetSettings {
             .putInt("eyeSpacing", value.eyeSpacingPercent).putBoolean("cheekBlush", value.cheekBlush)
             .putInt("cheekSize", value.cheekSizePercent).putInt("blushIntensity", value.blushIntensity)
             .putBoolean("chargingEnergyRing", value.chargingEnergyRing)
+            .putString("lightStyle", value.lighting.style.name)
+            .putInt("lightIntensity", value.lighting.intensity).putInt("lightDirection", value.lighting.direction)
+            .putInt("lightSoftness", value.lighting.softness).putInt("lightRearGlow", value.lighting.rearGlow)
+            .putInt("lightKeyColour", value.lighting.keyColour).putInt("lightFillColour", value.lighting.fillColour)
+            .putInt("lightGlowColour", value.lighting.glowColour)
         if (value.outline == null) editor.remove("outline") else editor.putInt("outline", value.outline)
         editor.apply()
     }

@@ -12,10 +12,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -133,5 +135,43 @@ internal fun Toggle(title: String, checked: Boolean, change: (Boolean) -> Unit) 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Text(title, modifier = Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = change)
+    }
+}
+
+
+@Composable
+internal fun LightingControls(light: PetLight, update: (PetLight) -> Unit) {
+    var coloursOpen by rememberSaveable { mutableStateOf(false) }
+    Selector("Lighting style", light.style.label, LightingStyle.entries.map { it.label }) {
+        update(light.copy(style = LightingStyle.entries[it]))
+    }
+    PercentSetting("Light intensity", light.intensity, 0..100) { update(light.copy(intensity = it)) }
+    Text("Light direction: ${light.direction}°")
+    Slider(light.direction.toFloat(), { update(light.copy(direction = it.roundToInt())) },
+        modifier = Modifier.semantics { contentDescription = "Light direction in degrees" }, valueRange = 0f..359f)
+    PercentSetting("Light softness", light.softness, 0..100) { update(light.copy(softness = it)) }
+    PercentSetting("Rear glow", light.rearGlow, 0..100) { update(light.copy(rearGlow = it)) }
+    Text("Set rear glow to 0% to turn it off. Fill colour is used by styles with a second light.")
+    OutlinedButton(onClick = { coloursOpen = !coloursOpen }, modifier = Modifier.fillMaxWidth()) {
+        Text(if (coloursOpen) "Hide light colours" else "Edit light colours")
+    }
+    if (coloursOpen) {
+        LightColourField("Key light", light.keyColour) { update(light.copy(keyColour = it)) }
+        LightColourField("Fill light", light.fillColour) { update(light.copy(fillColour = it)) }
+        LightColourField("Rear glow", light.glowColour) { update(light.copy(glowColour = it)) }
+    }
+    TextButton(onClick = { update(PetLight()) }) { Text("Reset lighting") }
+}
+
+@Composable
+private fun LightColourField(name: String, colour: Int, apply: (Int) -> Unit) {
+    var draft by rememberSaveable(colour) {
+        mutableStateOf(String.format(Locale.ROOT, "#%06X", colour and 0xFFFFFF))
+    }
+    val parsed = parseOutline(draft)
+    OutlinedTextField(draft, { draft = it.take(7) }, modifier = Modifier.fillMaxWidth(),
+        label = { Text("$name (#RRGGBB)") }, singleLine = true, isError = parsed == null)
+    TextButton(enabled = parsed != null && parsed != colour, onClick = { parsed?.let(apply) }) {
+        Text("Apply ${name.lowercase(Locale.ROOT)} colour")
     }
 }

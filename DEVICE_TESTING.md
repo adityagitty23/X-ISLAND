@@ -151,3 +151,13 @@ Aditya confirmed the alpha06 quiet test displayed a bubble on his Nothing Phone 
   real battery changes when the overlay is off. Verify theme favourites survive restart and
   applying a pet theme does not recolour the app shell. Inspect the 300 ms destination fade and
   reduced-motion behavior from the rendered APK.
+
+## Alpha16 lighting checks (deferred by request)
+
+- Compare every lighting style to the approved reference, over several underlying finishes and
+  light/dark apps. Verify the same material appearance in Customize and on the floating pet.
+- Verify direction, intensity, softness and rear glow change the corresponding render layers.
+  Check separate key/fill/glow colours, 0% glow, saved changes, and reset without changing the pet's theme.
+- Verify Natural Diffuse preserves AMOLED black, Flat Matte retains applicable grain/dots without
+  glossy decorations, and motion/rotation never draws a ground shadow or lights outside the intended
+  rear-glow edge. Confirm that no eye, outline, gesture or notification setting changes.

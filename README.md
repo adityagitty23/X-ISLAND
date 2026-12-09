@@ -12,6 +12,7 @@ palette stays separate from the floating pet's theme.
 - Floating Canvas pet with a Compose studio, 12 shape paths, 15 eye styles and 8 body motions.
 - Nine distinct visual finishes for the pet and panel surfaces, including dot matrix, paper grain, three glass treatments, jelly and cel shading. Choose a named Whole theme or mix body, eyes, panel, tiles and notification bubble independently. Optional theme/custom outline and soft back shadow.
 - New setups start with the Peach Mochi look. In **Character**, apply it to an existing install or tune eye style, size, spacing and blush independently.
+- In **Customize → Lighting**, choose from 12 native body lighting styles. Adjust direction, softness, strength, separate light colours, and the optional rear glow without changing the eyes or theme.
 - Under **Character → Eye expression**, choose **Auto** for changing idle expressions or pick a fixed eye style. Activity reactions remain separate.
 - Hold for Mini Quick Settings or the current activity. Triple tap to unlock dragging; tap outside to save. Set a double-tap shortcut in Pet Studio.
 - Eight original Quick Panel icons for the existing controls. **Quick Panel labels** toggles captions without removing accessible action names.

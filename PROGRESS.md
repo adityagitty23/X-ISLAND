@@ -144,3 +144,15 @@ The remaining navigation layouts, full dashboard and personalization studio are 
 Gradle assembly completed. Verified package/version, Android 16 target, the matching signer,
 16 KB ZIP alignment and an unchanged Android permission list. Unit, lint, emulator and phone
 checks were not run at the owner's request. Physical layout and gesture verification remain open.
+
+## Alpha16 shape-local lighting (build-only milestone)
+
+Customize exposes the 12 approved static body lighting styles and a live preview. Intensity,
+direction, softness and rear glow use the approved adjustable defaults. Key, fill and rear colours
+are independent, and resetting light does not modify theme or other pet settings. The renderer
+retains theme textures, performs no screen capture and draws no ground shadow. Animated,
+activity-driven and wallpaper lighting features remain pending.
+
+Gradle assembly completed. Verified package/version, Android 16 target, matching signer,
+16 KB ZIP alignment and unchanged permissions. No separate unit, lint, emulator or phone runs
+were made at the owner's request. Visual quality and performance are not yet verified.

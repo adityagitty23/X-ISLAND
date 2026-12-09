@@ -8,7 +8,7 @@ Alpha04 includes the wake-recovery path, opt-in notification popups without chan
 
 | # | Approved upgrade | Status and acceptance gate |
 |---|---|---|
-| 1 | Adaptive lighting | **Partial.** Theme-specific local highlights exist. Add adjustable direction, intensity, softness and reflections, with independent surface/accessory/bubble controls and optional public wallpaper colors. No continuous screen capture. |
+| 1 | Adaptive lighting | **Partial.** Alpha16 adds twelve static body styles, live directional highlights, softness, key/fill/rear colours and optional rear glow. Activity, wallpaper, per-surface and independent multi-source modulation are still pending. No screen capture. |
 | 2 | Dynamic gradient body | **Partial.** Presets use static theme gradients. Add solid, dual and multistop linear/radial/animated modes, direction, speed and intensity. Use real artwork, charging or activity cues for optional blending without jumps. |
 | 3 | Independent facial layers | **Partial.** Native face rendering has separate eye, mouth and cheek passes; Alpha12 adds Kawaii Sparkle and adjustable eye/cheek proportions while preserving Auto eye reactions. Give left/right eyes, pupils/irises, brows, eyelashes, mouth, cheeks, highlights and emotional effects independent tracks; keep them aligned during body deformation. |
 | 4 | Organic speech bubbles | **Partial.** There is one animated bounded notification popup. Add organic pet-to-bubble shape emergence, elastic entry/exit, curvature, padding and typography controls; use it for supported replies and activity information. |
@@ -31,3 +31,19 @@ All 14 should integrate with Hybrid Studio over time: independent components and
 2. **Core visual behavior.** Stabilize autonomous facial expressions and real activity overrides; bring material, contrast and panel placement improvements in incrementally with measured cost.
 3. **Advanced capabilities.** Add the rest of the renderer, live activities, timeline authoring, customization and the complete animation registry on top of those foundations. Keep 120 Hz an instrumented device target, not a release claim.
 4. **Every code milestone.** Build, test, lint, update the matrix/changelog and ship a signed installable test APK. A documentation-only revision is not a new APK. Continue independent work without waiting for feedback; report Android restrictions and device-only verification separately.
+
+### Alpha16 lighting boundary
+
+The native pet body has **Natural Diffuse, Soft Studio, Satin Highlight, Glossy Jelly,
+Liquid Reflection, Glass Edge, Pearlescent Light, Ambient Glow, Neon Rim, Anime Lighting,
+Dual Colour Lighting and Flat Matte**. The styles choose broad/local spots, directional
+ribbons, opposed colours, inside edge lighting, stepped cel lighting or a matte falloff.
+The Ambient Glow preset emphasizes the same independent rear-glow setting. The halo follows
+the body and clips out its interior; it is not a ground shadow.
+
+Natural Diffuse defaults to intensity 65%, direction 315° (upper left), softness 70%,
+rear glow 30%. Key, fill and rear-glow colour can be entered independently with RGB hex codes.
+All six animated lighting effects, independent multi-light animation, adaptive wallpaper/sensor
+or activity inputs, individual light/surface tracks, and the full colour studio are not
+implemented here. Styles are code-complete for this static scope but not visually verified
+on-device.

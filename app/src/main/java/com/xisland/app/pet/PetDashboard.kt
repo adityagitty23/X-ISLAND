@@ -132,7 +132,14 @@ internal fun PetDashboard(
                                     PetDestination.HOME -> HomeModules(a, running, overlayAllowed, notificationAccess,
                                         connected, clock, devicePower, favourites.size, setOverlay, ::navigate)
                                     PetDestination.CUSTOMIZE -> {
-                                        StudioCard("Live preview") { PreviewPet(a, Modifier.align(Alignment.CenterHorizontally)) }
+                                        var lightingOpen by rememberSaveable { mutableStateOf(false) }
+                                        StudioCard("Live preview") {
+                                            PreviewPet(a, Modifier.align(Alignment.CenterHorizontally))
+                                            OutlinedButton(onClick = { lightingOpen = !lightingOpen }, modifier = Modifier.fillMaxWidth()) {
+                                                Text(if (lightingOpen) "Hide lighting controls" else "Lighting · ${a.lighting.style.label}")
+                                            }
+                                            if (lightingOpen) LightingControls(a.lighting) { update(a.copy(lighting = it)) }
+                                        }
                                         StudioCard { CharacterControls(a, update) }
                                     }
                                     PetDestination.ACTIVITIES -> ActivityModules(a, clock, devicePower, running, update)
