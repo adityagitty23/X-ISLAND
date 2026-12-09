@@ -34,12 +34,18 @@ internal enum class PetShape(val label: String, pathData: String) {
     val path by lazy { PathParser().parsePathString(pathData).toPath().asAndroidPath() }
 }
 
+internal data class ChargeRing(val percent: Int, val charging: Boolean)
+
 internal class PetCanvas(context: Context) : View(context) {
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
+    }
+    private val energyStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
     }
     private val motif = Path()
     private val start = SystemClock.uptimeMillis()
@@ -52,6 +58,7 @@ internal class PetCanvas(context: Context) : View(context) {
     private var bodyOutline = startAppearance.bodyOutline()
     private var faceInk = readableInk(startAppearance.body.ink.toInt(), startAppearance.body.body.toInt())
     private var eyeHighlightInk = readableInk(Color.WHITE, faceInk)
+    private var energyColor = readableInk(startAppearance.body.accent.toInt(), 0xFF1C1621.toInt())
     private val power = context.getSystemService(PowerManager::class.java)
     private val shader by lazy {
         runCatching {
@@ -78,6 +85,7 @@ internal class PetCanvas(context: Context) : View(context) {
                 bodyFinish = finishFor(value.body)
                 bodyDetail = MaterialDetails(bodyFinish, 1f)
                 gradient = materialGradient(bodyFinish, value.body.body.toInt(), 100f, 100f)
+                energyColor = readableInk(value.body.accent.toInt(), 0xFF1C1621.toInt())
             }
             if (field.body != value.body || field.eyes != value.eyes) {
                 faceInk = readableInk((value.eyes ?: value.body).ink.toInt(), value.body.body.toInt())
@@ -88,6 +96,13 @@ internal class PetCanvas(context: Context) : View(context) {
             invalidate()
         }
     var incomingCall = false
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
+    var powerRing: ChargeRing? = null
         set(value) {
             if (field == value) return
             field = value
@@ -120,6 +135,9 @@ internal class PetCanvas(context: Context) : View(context) {
         } ?: 0f
         val size = min(width, height) / 110f
         if (size <= 0f) return
+        if (!incomingCall && appearance.chargingEnergyRing) powerRing?.let {
+            drawPowerRing(canvas, size, it, t, noMotion || power.isPowerSaveMode)
+        }
         val tf = petTransform(if (incomingCall) PetMotion.BOUNCE else appearance.motion, t, noMotion)
         canvas.save()
         canvas.translate(width / 2f, height / 2f)
@@ -187,6 +205,22 @@ internal class PetCanvas(context: Context) : View(context) {
             if (pulse > 0f && !power.isPowerSaveMode) postInvalidateOnAnimation()
             else postInvalidateDelayed(if (power.isPowerSaveMode) 84L else 33L)
         }
+    }
+
+    private fun drawPowerRing(canvas: Canvas, scale: Float, state: ChargeRing, time: Float, still: Boolean) {
+        val cx = width / 2f
+        val cy = height / 2f
+        val radius = scale * 50f
+        val pulse = if (state.charging && !still) (.5f + .5f * sin(time * 3f)) else .5f
+        val sweep = state.percent.coerceIn(0, 100) * 3.6f
+        energyStroke.color = 0x991C1621.toInt()
+        energyStroke.strokeWidth = scale * 4.5f
+        canvas.drawCircle(cx, cy, radius, energyStroke)
+        if (sweep <= 0f) return
+        energyStroke.color = energyColor
+        energyStroke.alpha = (217 + pulse * 38).toInt()
+        energyStroke.strokeWidth = scale * (2.2f + .8f * pulse)
+        canvas.drawArc(cx - radius, cy - radius, cx + radius, cy + radius, -90f, sweep, false, energyStroke)
     }
 
     private fun drawEyeLayer(canvas: Canvas, eye: PetEye, ink: Int, t: Float, alpha: Int) {

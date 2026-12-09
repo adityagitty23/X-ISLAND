@@ -119,3 +119,15 @@ or simulated call is used.
 Assemble completed; package, version, Android 16 target, matching signer and 16 KB alignment
 verified. Existing permission list is unchanged. As requested, separate unit, lint, emulator
 and device tests were not run. Live compatibility has not been verified.
+
+## Alpha14 charging energy ring (build-only milestone)
+
+The optional ring is driven by the battery percentage reported by Android and pulses only during
+active charging. Hold the plugged-in pet for the percentage, power source and charging state.
+Charging, charge complete and connected-but-not-charging are separate. No charge-rate, time-to-full
+or other device values are inferred. Battery Saver, reduced motion and incoming-call priority
+are respected; there is no new permission or background polling.
+
+Gradle assemble succeeded. Verified package/version, Android 16 target, the unchanged signer,
+16 KB ZIP alignment and the unchanged permissions list. Separate unit, lint, emulator and phone
+checks were not run per the owner's current direction. Rendering and hardware behavior are unverified.

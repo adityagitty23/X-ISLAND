@@ -51,8 +51,7 @@ class IslandService : Service() {
             if (newState == Display.STATE_ON) checkAfterWake() else screenSleeping()
         }
     }
-    private var charging = false
-    private var battery = -1
+    private var devicePower = DevicePower()
     private var completed: IslandClock? = null
     private var torchId: String? = null
     private var torchOn = false
@@ -71,10 +70,7 @@ class IslandService : Service() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_BATTERY_CHANGED -> {
-                    charging = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
-                    val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-                    val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
-                    battery = if (level >= 0 && scale > 0) (level * 100 / scale).coerceIn(0, 100) else -1
+                    devicePower = DevicePower.fromBatteryBroadcast(intent)
                     repaint()
                 }
                 Intent.ACTION_SCREEN_OFF -> screenSleeping()
@@ -226,7 +222,7 @@ class IslandService : Service() {
     }
 
     private fun repaint(now: Long = SystemClock.elapsedRealtime()) {
-        overlay.render(IslandSnapshot(IslandStore.clock.value, now, charging, battery))
+        overlay.render(IslandSnapshot(IslandStore.clock.value, now, devicePower))
     }
 
     private fun openIntent(): PendingIntent = PendingIntent.getActivity(this, 0,

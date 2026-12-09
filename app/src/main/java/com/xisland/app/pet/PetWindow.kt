@@ -34,6 +34,7 @@ import com.xisland.app.alerts.ScreenBox
 import com.xisland.app.alerts.SelectedAlertReport
 import com.xisland.app.core.ClockKind
 import com.xisland.app.core.IslandStore
+import com.xisland.app.core.PowerPhase
 import com.xisland.app.core.clockLabel
 import com.xisland.app.overlay.IslandSnapshot
 import com.xisland.app.overlay.TileAction
@@ -131,13 +132,15 @@ internal class PetWindow(
         gravity = Gravity.CENTER
         textSize = 10f
         isSingleLine = true
+        ellipsize = TextUtils.TruncateAt.END
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     private var badgeTheme: PetTheme? = null
     private var clockLine: TextView? = null
     private var batteryLine: TextView? = null
+    private var batteryLevel: TextView? = null
     private var clockToggle: Button? = null
-    private val active: Boolean get() = snap.clock != null || snap.charging
+    private val active: Boolean get() = snap.clock != null || snap.power.connected
 
     private val baseFlags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
         WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
@@ -259,8 +262,8 @@ internal class PetWindow(
     }
 
     fun render(snapshot: IslandSnapshot) {
-        val changed = snap.clock != snapshot.clock || snap.charging != snapshot.charging
-        val batteryChanged = snap.battery != snapshot.battery
+        val changed = snap.clock != snapshot.clock || snap.power.connected != snapshot.power.connected
+        val batteryChanged = snap.power != snapshot.power
         val completed = snap.clock?.done(snap.now) != true && snapshot.clock?.done(snapshot.now) == true
         snap = snapshot
         if (changed || completed || batteryChanged) updateReaction()
@@ -278,7 +281,11 @@ internal class PetWindow(
 
     private fun updateReaction() {
         pet.incomingCall = alert?.isIncomingCall == true
-        pet.reaction = activityEyes(alert != null, snap.charging, snap.battery, snap.clock?.done(snap.now) == true)
+        val phase = snap.power.phase
+        val powering = phase == PowerPhase.CHARGING || phase == PowerPhase.FULL
+        val percent = snap.power.percent
+        pet.powerRing = if (powering && percent != null) ChargeRing(percent, phase == PowerPhase.CHARGING) else null
+        pet.reaction = activityEyes(alert != null, powering, percent ?: -1, snap.clock?.done(snap.now) == true)
     }
 
     private fun refreshPopup() {
@@ -300,8 +307,8 @@ internal class PetWindow(
         val label = when {
             edit -> "Drag to move"
             clock != null -> clockLabel(clock.kind, clock.milliseconds(snap.now))
-            snap.charging && snap.battery >= 0 -> "Charging ${snap.battery}%"
-            snap.charging -> "Charging"
+            snap.power.connected -> snap.power.percent?.let { "${snap.power.phase.badgeLabel} ${it}%" }
+                ?: snap.power.phase.badgeLabel
             else -> ""
         }
         if (badge.text.toString() != label) badge.text = label
@@ -363,7 +370,7 @@ internal class PetWindow(
         when {
             clock?.done(snap.now) == true -> IslandStore.clearClock()
             clock != null -> IslandStore.toggleClock()
-            snap.charging -> openPanel()
+            snap.power.connected -> openPanel()
         }
     }
 
@@ -637,7 +644,7 @@ internal class PetWindow(
 
     private fun populatePanel() {
         card.removeAllViews()
-        clockLine = null; batteryLine = null; clockToggle = null
+        clockLine = null; batteryLine = null; batteryLevel = null; clockToggle = null
         panel.background = PetSurfaceDrawable(wc, appearance.panel, 22)
         if (page == 0 && active) {
             val clock = snap.clock
@@ -647,7 +654,10 @@ internal class PetWindow(
                 clockToggle = button("") { IslandStore.toggleClock() }
                 row(checkNotNull(clockToggle), button("Clear") { IslandStore.clearClock(); page = 1; populatePanel() })
             }
-            if (snap.charging) batteryLine = label("", 14f).also { card.addView(it) }
+            if (snap.power.connected) {
+                if (clock == null) batteryLevel = label("", 29f).also { card.addView(it) }
+                batteryLine = label("", 14f).also { card.addView(it) }
+            }
             row(button("Quick Settings") { page = 1; populatePanel() })
         } else {
             card.addView(label("Mini Quick Settings", 17f))
@@ -670,7 +680,17 @@ internal class PetWindow(
             if (clockToggle?.text != state) clockToggle?.text = state
             clockToggle?.isEnabled = !done
         }
-        val text = if (snap.battery < 0) "Charging" else "Charging · ${snap.battery}%"
-        if (batteryLine?.text != text) batteryLine?.text = text
+        batteryLine?.let { detail ->
+            val devicePower = snap.power
+            val level = devicePower.percent?.let { "${it}%" }
+            val title = batteryLevel
+            if (title != null) {
+                val readout = level ?: "Battery level unavailable"
+                if (title.text != readout) title.text = readout
+            }
+            val status = "${devicePower.phase.label} · ${devicePower.source.label}"
+            val text = if (title == null && level != null) "${level} · ${status}" else status
+            if (detail.text != text) detail.text = text
+        }
     }
 }

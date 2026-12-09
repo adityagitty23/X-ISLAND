@@ -41,13 +41,13 @@ All 178 approved activity/transition names and preview behaviors were recovered 
 - `charging-03` **Electric Pulse** • Pending — Animated electrical charging pulse.
 - `charging-04` **Dual Bubble** • Pending — Charging alongside another activity.
 - `charging-05` **Energy Absorption** • Pending — Energy particles flow into the pet.
-- `charging-06` **Charging Energy Ring** • Pending — Pulsating circular charging indicator.
+- `charging-06` **Charging Energy Ring** • Implemented, device-unverified — Theme-tinted arc tracks the reported charge percentage, gently pulses only during active charging, and stays still with reduced motion or Battery Saver. User-toggleable.
 - `charging-07` **Wireless Charging** • Pending — Soft concentric energy waves.
 - `charging-08` **Fast Charging** • Pending — Rapid energy pulse and charging label.
 - `charging-09` **Full Charge Celebration** • Pending — Happy bounce and sparkles at 100%.
 - `charging-10` **Low Battery Droop** • Pending — Tired expression and soft body droop.
 - `charging-11` **Charger Disconnect** • Pending — Charging effects gradually disappear.
-- `charging-12` **Expanded Battery Panel** • Pending — Detailed battery and charging information.
+- `charging-12` **Expanded Battery Panel** • Partial — Expanded live percentage, Android-reported connection source and active/full/not-charging state. No speed label or time-to-full estimate.
 
 ## Calls (12)
 

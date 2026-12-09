@@ -71,3 +71,13 @@ short-lived feed preempts ordinary previews and owns at most one unexpired previ
 ordinary alert while a call is visible. Notification replacement/removal, rank filtering, screen
 suspension and lifetime expiry clear the call overlay. The original app remains responsible for
 telephony, answer/decline and any full-screen UI.
+
+### Live charging readout
+
+The running overlay reuses its non-exported battery broadcast receiver. `DevicePower` parses
+battery percentage, Android's reported power source and charge state independently. A connected
+but paused charger stays visible in the panel but does not pulse. Missing values are not estimated.
+The optional `PetCanvas` ring advances only with the actual percentage and is static at charge
+completion, in Battery Saver or with motion disabled. The overlay removes the ring on disconnect
+and hides it during an incoming-call animation so it cannot compete with the higher priority cue.
+No additional permission, polling, background worker or notification is added.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-pet-alpha14
+
+- Add the optional Charging Energy Ring. It tracks the real battery percentage and pulses only while Android reports active charging.
+- Add a live battery panel with the reported power source and distinguish connected but not charging from active charging and charge complete.
+- Keep call overlays, notification handling and existing settings unchanged. No additional Android permissions.
+- Compile and sign without separate unit, lint, emulator or device testing, as requested.
+
 ## 0.2.0-pet-alpha13
 
 - Add an enabled-by-default incoming call animation for Android 14+ notifications that expose actual incoming CallStyle state. Existing app exclusions and Android privacy filters still apply.

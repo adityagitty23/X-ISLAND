@@ -76,6 +76,9 @@ internal fun PetDashboard(overlayAllowed: Boolean, notificationAccess: Boolean,
                     Text("The pet only returns after unlock, and only if you left it running.")
                     Text("Hold to open controls. Triple tap to move; tap outside to save.")
                     NotificationStudio(notificationAccess, openNotificationAccess, testPetPopup)
+                    Text("Charging & battery", style = MaterialTheme.typography.titleLarge)
+                    Toggle("Charging energy ring", a.chargingEnergyRing) { update(a.copy(chargingEnergyRing = it)) }
+                    Text("The ring fills with the reported battery percentage while charging. Hold the plugged-in pet for details.")
                     Text("Character", style = MaterialTheme.typography.titleLarge)
                     Selector("Body shape", a.shape.label, PetShape.entries.map { it.label }) { update(a.copy(shape = PetShape.entries[it])) }
                     OutlinedButton(onClick = { update(a.withMochiLook()) }) { Text("Apply Peach Mochi look") }

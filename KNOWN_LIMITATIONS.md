@@ -6,6 +6,7 @@
 - WhatsApp replies require a real supported Android Reply action, a visible non-secret notification, an enabled preview and a separate opt-in. An accepted Android handoff does not confirm message delivery.
 - A normal root-free overlay cannot blur system status icons or optically refract arbitrary apps. Window blur may be disabled by Android; supported blur/dim fallbacks and app-drawn optical materials remain distinct.
 - OEM service management, permission revocation, security screens, force-stop and reboot restrictions can hide the pet. Boot restore is optional and cannot bypass force-stop or unlock gates.
+- The charging ring and panel reflect the state Android reports. Connection type does not prove charging speed or wattage. This build does not estimate time to full or promise charging classifications that the phone does not report directly.
 - Hardware-specific Glyph, media capability, other external integrations, optical materials, and adaptive 120 Hz need real measurements and device verification. See the [feature matrix](FEATURE_MATRIX.md) and [test plan](DEVICE_TESTING.md).
 
 Incoming-call animation is available only when Android 14+ supplies the source's incoming

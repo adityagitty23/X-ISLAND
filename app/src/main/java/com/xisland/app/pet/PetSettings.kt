@@ -43,7 +43,8 @@ internal object PetSettings {
             eyeSpacingPercent = p.getInt("eyeSpacing", starter.eyeSpacingPercent).coerceIn(EyeSpacingRange),
             cheekBlush = p.getBoolean("cheekBlush", previousBlush),
             cheekSizePercent = p.getInt("cheekSize", starter.cheekSizePercent).coerceIn(CheekSizeRange),
-            blushIntensity = p.getInt("blushIntensity", starter.blushIntensity).coerceIn(BlushIntensityRange)
+            blushIntensity = p.getInt("blushIntensity", starter.blushIntensity).coerceIn(BlushIntensityRange),
+            chargingEnergyRing = p.getBoolean("chargingEnergyRing", starter.chargingEnergyRing)
         )
         initialized = true
     }
@@ -64,6 +65,7 @@ internal object PetSettings {
             .putString("eyeStyle", value.eyeStyle.name).putInt("eyeSize", value.eyeSizePercent)
             .putInt("eyeSpacing", value.eyeSpacingPercent).putBoolean("cheekBlush", value.cheekBlush)
             .putInt("cheekSize", value.cheekSizePercent).putInt("blushIntensity", value.blushIntensity)
+            .putBoolean("chargingEnergyRing", value.chargingEnergyRing)
         if (value.outline == null) editor.remove("outline") else editor.putInt("outline", value.outline)
         editor.apply()
     }

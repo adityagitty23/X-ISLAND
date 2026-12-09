@@ -131,3 +131,12 @@ Aditya confirmed the alpha06 quiet test displayed a bubble on his Nothing Phone 
   wink, curiosity and real activity reactions still work; cheeks do not disappear during eye fades.
 - Record actual screenshots in portrait and landscape, compare to the approved reference, and retain
   any visual discrepancies as open acceptance items. Recheck device readability and TalkBack.
+
+## Alpha14 charging and battery checks (deferred by request)
+
+- Compare native battery state and pet percentage over cable connect/disconnect, source change,
+  charge pause/resume and completion. Include a wireless charger when available.
+- Hold for the expanded battery readout. Check that unknown data is not presented as a measurement,
+  and the connected battery summary does not displace the existing timer controls.
+- Check ring legibility over light and dark apps, minimum/default/max pet size, portrait/landscape,
+  incoming call priority, and static behavior with reduced motion or Battery Saver enabled.

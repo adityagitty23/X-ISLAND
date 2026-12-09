@@ -13,7 +13,8 @@
 | Hybrid Studio | Partial | Instant component mix saved locally; timeline, keyframes, tracks, variants, ordering, saved collections, import/export pending |
 | Expansion, blur and motion | Partial / restricted | Interruptible spring panel and cross-window blur with dim fallback implemented; no claim of all 18 expansion presets or 120 Hz hardware validation. Cannot blur status bar icons from application overlay |
 | Mini Quick Settings | Partial | Internet, Bluetooth, Display and Volume open Android controls. Flashlight uses CameraManager after grant. Studio/timer/stopwatch real. Eight original icon tiles with optional, accessible captions; custom per-icon materials, advanced tiles, live sliders and fully customizable layouts pending |
-| Timer/stopwatch/charging | Partial | Foreground local single clock, start/pause/resume/clear, timer completion notification if allowed, actual battery/charging status; laps, multi-timer, exact wake alerts and full charging modes pending |
+| Timer/stopwatch | Partial | Foreground local single clock, start/pause/resume/clear, timer completion notification if allowed; laps, multi-timer and exact wake alerts pending |
+| Charging and battery | Partial | Reported charge level, AC/USB/wireless/dock source, charging vs. paused/full state, optional theme-aware energy ring, and expanded readout. No guessed charging speed/wattage or time to full; broader studio and other presets pending |
 | Notification popups | Partial; device retest pending | Opt-in Android listener; all eligible apps by default on fresh setup, exceptions and selected-only mode, app-only/optional text, grouped fallback and one last-event status. No notification cancellation. Listener setup, a quiet real Android diagnostic, side-placement fallback, and user-facing app and recent-channel settings shortcuts are available. App-side native heads-up suppression is restricted; video reveal remains pending. |
 | WhatsApp reply | Partial; device validation pending | Opt-in short-lived private composer, explicit Send with active-source revalidation and a real WhatsApp free-form Reply action; unavailable on summaries, lock screen and unsupported notifications |
 | Video/gaming and selected apps | Pending / restricted | Only hide when locally verified by a supported signal; no blanket video detection claim |
@@ -22,7 +23,7 @@
 | Navigation, downloads/uploads and screen recording indicators | Pending / restricted | Derive only from supported activity sources; use indeterminate progress when real percentage unavailable |
 | Multi-activity, smart live activities | Pending | Priority queue; sports, weather, travel, deliveries, calendar, fitness and device monitors need separate sources and tests |
 | Animation registry | Partial | 178 approved names; first-pass Speech Bubble and partial incoming call behavior are implemented, with no device acceptance. See the registry for individual statuses. |
-| Remaining studios | Pending | Animation, Blur, Position, Quick Settings, Notification, Live Activity, Music, Charging, Sticker, Privacy and Performance, and deeper implementations within existing character settings |
+| Remaining studios | Pending | Animation, Blur, Position, Quick Settings, Notification, Live Activity, Music, Sticker, Privacy and Performance, and deeper implementations within existing character settings |
 | PNG, wallpaper sync, rings and Glyph | Pending / conditional | Use photo picker, local decode, platform wallpaper colour where exposed; Glyph depends on supported Nothing APIs and device |
 | Release signing / validation | Pending | A debug APK is not a production release |
 

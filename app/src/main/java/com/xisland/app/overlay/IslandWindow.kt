@@ -16,8 +16,13 @@ internal enum class TileAction(val label: String, val symbol: String) {
     STOPWATCH("Stopwatch", "º"), SETTINGS("Settings", "···")
 }
 
-internal data class IslandSnapshot(val clock: IslandClock? = null, val now: Long = 0L,
-                                   val charging: Boolean = false, val battery: Int = -1)
+internal data class IslandSnapshot(
+    val clock: IslandClock? = null, val now: Long = 0L, val power: DevicePower = DevicePower(),
+) {
+    // Legacy window remains kept for reference. The active pet uses the richer power state.
+    val charging: Boolean get() = power.connected
+    val battery: Int get() = power.percent ?: -1
+}
 
 internal class IslandWindow(
     context: Context,
