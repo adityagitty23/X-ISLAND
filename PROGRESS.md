@@ -156,3 +156,15 @@ activity-driven and wallpaper lighting features remain pending.
 Gradle assembly completed. Verified package/version, Android 16 target, matching signer,
 16 KB ZIP alignment and unchanged permissions. No separate unit, lint, emulator or phone runs
 were made at the owner's request. Visual quality and performance are not yet verified.
+
+## Alpha17 animated lighting (build-only milestone)
+
+Six approved optional lighting effects now use the same native Canvas code for the preview
+and overlay. The charging rim is gated by active charging, not simulated data; energy percentage
+and charging rim controls are independent. Reduced motion or Battery Saver stops the effect
+motion without removing a supported steady charging indication. Remaining adaptive inputs and
+per-surface multi-light animation still need implementation.
+
+Gradle assemble completed. Verified package/version, Android 16 target, signer continuity,
+16 KB ZIP alignment and unchanged permissions. Unit, lint, emulator and device checks were
+not run, as requested. Visual and device behavior remain unverified.

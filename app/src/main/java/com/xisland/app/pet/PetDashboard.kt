@@ -66,6 +66,7 @@ import com.xisland.app.core.ClockKind
 import com.xisland.app.core.DevicePower
 import com.xisland.app.core.IslandClock
 import com.xisland.app.core.IslandStore
+import com.xisland.app.core.PowerPhase
 import com.xisland.app.core.clockLabel
 import kotlinx.coroutines.delay
 
@@ -134,7 +135,8 @@ internal fun PetDashboard(
                                     PetDestination.CUSTOMIZE -> {
                                         var lightingOpen by rememberSaveable { mutableStateOf(false) }
                                         StudioCard("Live preview") {
-                                            PreviewPet(a, Modifier.align(Alignment.CenterHorizontally))
+                                            PreviewPet(a, Modifier.align(Alignment.CenterHorizontally),
+                                                charging = devicePower?.phase == PowerPhase.CHARGING)
                                             OutlinedButton(onClick = { lightingOpen = !lightingOpen }, modifier = Modifier.fillMaxWidth()) {
                                                 Text(if (lightingOpen) "Hide lighting controls" else "Lighting · ${a.lighting.style.label}")
                                             }
@@ -205,7 +207,7 @@ internal fun StudioCard(title: String? = null, content: @Composable ColumnScope.
 }
 
 @Composable
-private fun PreviewPet(appearance: PetAppearance, modifier: Modifier = Modifier) {
+private fun PreviewPet(appearance: PetAppearance, modifier: Modifier = Modifier, charging: Boolean = false) {
     Box(
         modifier.size(126.dp).background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(28.dp)),
         contentAlignment = Alignment.Center
@@ -213,7 +215,7 @@ private fun PreviewPet(appearance: PetAppearance, modifier: Modifier = Modifier)
         AndroidView(
             factory = { PetCanvas(it).apply { importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO } },
             modifier = Modifier.size(106.dp).semantics { contentDescription = "Live pet preview: ${appearance.shape.label}" },
-            update = { it.appearance = appearance }
+            update = { it.appearance = appearance; it.chargingLight = charging }
         )
     }
 }
@@ -225,7 +227,7 @@ private fun HomeModules(
     setOverlay: (Boolean) -> Unit, navigate: (PetDestination) -> Unit
 ) {
     StudioCard("Live pet preview") {
-        PreviewPet(a, Modifier.align(Alignment.CenterHorizontally))
+        PreviewPet(a, Modifier.align(Alignment.CenterHorizontally), charging = power?.phase == PowerPhase.CHARGING)
         Text("${a.shape.label} · ${a.coordinatedTheme?.preset ?: "Custom mix"}",
             style = MaterialTheme.typography.titleMedium, modifier = Modifier.align(Alignment.CenterHorizontally))
         Button(onClick = { setOverlay(!running) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {

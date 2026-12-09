@@ -161,3 +161,12 @@ Aditya confirmed the alpha06 quiet test displayed a bubble on his Nothing Phone 
 - Verify Natural Diffuse preserves AMOLED black, Flat Matte retains applicable grain/dots without
   glossy decorations, and motion/rotation never draws a ground shadow or lights outside the intended
   rear-glow edge. Confirm that no eye, outline, gesture or notification setting changes.
+
+## Alpha17 lighting motion checks (deferred by request)
+
+- Toggle each of the six effects separately and together in Customize; compare with the floating
+  pet, verify settings survive restart, and check reset removes only lighting overrides.
+- The charging rim should appear during actual active charging only, independently of the battery
+  percentage ring and disappear on disconnect, charging pause or incoming-call priority.
+- Verify reduced-motion and Battery Saver behavior, no illumination of other apps, and no clipping
+  outside the separate intentional rear glow. Compare dark, paper and glass finishes on the device.

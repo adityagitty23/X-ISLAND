@@ -53,6 +53,7 @@ internal class PetCanvas(context: Context) : View(context) {
     private var idleSince = start
     private val startAppearance = PetAppearance()
     private var lighting = PetLightingRenderer(startAppearance.lighting, startAppearance.body)
+    private var lightMotion: PetLightMotion? = null
     private var bodyFinish = finishFor(startAppearance.body)
     private var bodyDetail = MaterialDetails(bodyFinish, 1f)
     private var gradient = materialGradient(bodyFinish, startAppearance.body.body.toInt(), 100f, 100f)
@@ -90,6 +91,7 @@ internal class PetCanvas(context: Context) : View(context) {
             }
             if (field.body != value.body || field.lighting != value.lighting) {
                 lighting = PetLightingRenderer(value.lighting, value.body)
+                lightMotion = value.lighting.takeIf { it.effects.isNotEmpty() }?.let(::PetLightMotion)
             }
             if (field.body != value.body || field.eyes != value.eyes) {
                 faceInk = readableInk((value.eyes ?: value.body).ink.toInt(), value.body.body.toInt())
@@ -100,6 +102,13 @@ internal class PetCanvas(context: Context) : View(context) {
             invalidate()
         }
     var incomingCall = false
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
+    var chargingLight = false
         set(value) {
             if (field == value) return
             field = value
@@ -156,7 +165,10 @@ internal class PetCanvas(context: Context) : View(context) {
                 canvas.drawPath(shape, stroke)
             }
         }
-        lighting.drawHalo(canvas, shape)
+        val allowLightMotion = !noMotion && !power.isPowerSaveMode
+        val lightEffect = lightMotion
+        lighting.drawHalo(canvas, shape, lightEffect?.haloOpacity(t, allowLightMotion) ?: 1f,
+            lightEffect?.haloColour(t, allowLightMotion) ?: 0)
         val theme = appearance.body
         fill.color = theme.body.toInt()
         val bodyShader = if (lighting.matte) null else if (theme.glass > 0f && canvas.isHardwareAccelerated) {
@@ -177,6 +189,7 @@ internal class PetCanvas(context: Context) : View(context) {
         canvas.drawPath(shape, fill)
         fill.shader = null
         lighting.drawLight(canvas, shape)
+        lightEffect?.draw(canvas, shape, t, allowLightMotion, chargingLight && !incomingCall)
         canvas.save()
         canvas.clipPath(shape)
         bodyDetail.draw(canvas, 100f, 100f, matte = lighting.matte)

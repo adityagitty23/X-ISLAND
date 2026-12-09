@@ -54,7 +54,10 @@ internal object PetSettings {
                     rearGlow = p.getInt("lightRearGlow", light.rearGlow).coerceIn(0, 100),
                     keyColour = p.getInt("lightKeyColour", light.keyColour),
                     fillColour = p.getInt("lightFillColour", light.fillColour),
-                    glowColour = p.getInt("lightGlowColour", light.glowColour)
+                    glowColour = p.getInt("lightGlowColour", light.glowColour),
+                    effects = p.getStringSet("lightEffects", emptySet()).orEmpty().mapNotNull { name ->
+                        get<LightingEffect>(name)
+                    }.toSet()
                 )
             }
         )
@@ -83,6 +86,7 @@ internal object PetSettings {
             .putInt("lightSoftness", value.lighting.softness).putInt("lightRearGlow", value.lighting.rearGlow)
             .putInt("lightKeyColour", value.lighting.keyColour).putInt("lightFillColour", value.lighting.fillColour)
             .putInt("lightGlowColour", value.lighting.glowColour)
+            .putStringSet("lightEffects", value.lighting.effects.map { it.name }.toSet())
         if (value.outline == null) editor.remove("outline") else editor.putInt("outline", value.outline)
         editor.apply()
     }

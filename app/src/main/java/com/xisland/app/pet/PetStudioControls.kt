@@ -134,7 +134,7 @@ private fun Selector(title: String, current: String, options: List<String>, onSe
 internal fun Toggle(title: String, checked: Boolean, change: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Text(title, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = change)
+        Switch(checked = checked, onCheckedChange = change, modifier = Modifier.semantics { contentDescription = title })
     }
 }
 
@@ -142,6 +142,7 @@ internal fun Toggle(title: String, checked: Boolean, change: (Boolean) -> Unit) 
 @Composable
 internal fun LightingControls(light: PetLight, update: (PetLight) -> Unit) {
     var coloursOpen by rememberSaveable { mutableStateOf(false) }
+    var effectsOpen by rememberSaveable { mutableStateOf(false) }
     Selector("Lighting style", light.style.label, LightingStyle.entries.map { it.label }) {
         update(light.copy(style = LightingStyle.entries[it]))
     }
@@ -159,6 +160,19 @@ internal fun LightingControls(light: PetLight, update: (PetLight) -> Unit) {
         LightColourField("Key light", light.keyColour) { update(light.copy(keyColour = it)) }
         LightColourField("Fill light", light.fillColour) { update(light.copy(fillColour = it)) }
         LightColourField("Rear glow", light.glowColour) { update(light.copy(glowColour = it)) }
+    }
+    OutlinedButton(onClick = { effectsOpen = !effectsOpen }, modifier = Modifier.fillMaxWidth()) {
+        Text(if (effectsOpen) "Hide animated effects" else "Animated effects · ${light.effects.size} on")
+    }
+    if (effectsOpen) {
+        for (effect in LightingEffect.entries) {
+            Toggle(effect.label, effect in light.effects) { enabled ->
+                val effects = if (enabled) light.effects + effect else light.effects - effect
+                update(light.copy(effects = effects))
+            }
+        }
+        Text("Glow effects use the rear-glow strength. The charging rim appears only during real charging.")
+        Text("Reduced motion and Battery Saver pause the effects; the charging rim stays still.")
     }
     TextButton(onClick = { update(PetLight()) }) { Text("Reset lighting") }
 }

@@ -8,7 +8,7 @@ Alpha04 includes the wake-recovery path, opt-in notification popups without chan
 
 | # | Approved upgrade | Status and acceptance gate |
 |---|---|---|
-| 1 | Adaptive lighting | **Partial.** Alpha16 adds twelve static body styles, live directional highlights, softness, key/fill/rear colours and optional rear glow. Activity, wallpaper, per-surface and independent multi-source modulation are still pending. No screen capture. |
+| 1 | Adaptive lighting | **Partial.** Alpha16 adds twelve static body styles, live directional highlights, softness, key/fill/rear colours and optional rear glow. Alpha17 adds the six approved optional native light motions and an Android charging gate. Additional activity/wallpaper inputs, per-surface modulation and independent multi-source options are still pending. No screen capture. |
 | 2 | Dynamic gradient body | **Partial.** Presets use static theme gradients. Add solid, dual and multistop linear/radial/animated modes, direction, speed and intensity. Use real artwork, charging or activity cues for optional blending without jumps. |
 | 3 | Independent facial layers | **Partial.** Native face rendering has separate eye, mouth and cheek passes; Alpha12 adds Kawaii Sparkle and adjustable eye/cheek proportions while preserving Auto eye reactions. Give left/right eyes, pupils/irises, brows, eyelashes, mouth, cheeks, highlights and emotional effects independent tracks; keep them aligned during body deformation. |
 | 4 | Organic speech bubbles | **Partial.** There is one animated bounded notification popup. Add organic pet-to-bubble shape emergence, elastic entry/exit, curvature, padding and typography controls; use it for supported replies and activity information. |
@@ -43,7 +43,13 @@ the body and clips out its interior; it is not a ground shadow.
 
 Natural Diffuse defaults to intensity 65%, direction 315° (upper left), softness 70%,
 rear glow 30%. Key, fill and rear-glow colour can be entered independently with RGB hex codes.
-All six animated lighting effects, independent multi-light animation, adaptive wallpaper/sensor
-or activity inputs, individual light/surface tracks, and the full colour studio are not
-implemented here. Styles are code-complete for this static scope but not visually verified
-on-device.
+Alpha16 shipped the static styles; Alpha17 adds the six selectable effects below. Independent
+multi-light sources, adaptive wallpaper and most activity inputs, individual light/surface
+tracks, and the full colour studio remain pending. Visual fidelity has not been verified on-device.
+
+### Alpha17 animated effects
+
+- **Moving reflection** sweeps a directional ribbon; **Liquid highlights** moves two shape-clipped glints.
+- **Breathing rear glow** modulates halo opacity; **Dynamic colour glow** cycles its hue. Both require a nonzero rear-glow amount.
+- **Soft light pulse** adds a broad, subdued illumination; **Charging energy rim** follows real Android active charging.
+- Effects can run together and default off. System/Studio reduced motion and Battery Saver pause motion, with a steady rim still available on charge. These are local materials, not live optics or a third-party screen reflection.

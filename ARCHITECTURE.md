@@ -103,3 +103,13 @@ moving silhouette, while lit fills and rim accents are drawn within it, before t
 and face layers. Flat Matte omits body specular art but retains texture patterns; default
 Natural Diffuse protects an AMOLED pure-black fill. No camera, ambient sensor, wallpaper
 sampling or cross-app optical refraction is invoked by this milestone.
+
+### Composable lighting motion
+
+`PetLightMotion` updates cached Canvas shaders and paths using the existing pet draw clock.
+The approved six effects can be combined and start disabled. Moving reflection, liquid highlights
+and soft light pulse stay inside the body; breathing and colour cycling affect the rear halo only.
+The charging rim is driven by Android's active charging phase independently of known percentage
+and the percentage ring toggle. It does not compete with an incoming-call animation. Battery Saver,
+reduced motion, and system-disabled animation pause the modulation; a genuinely charging rim
+can remain static. No additional scheduler, input permission, sensor, or pixel capture is added.

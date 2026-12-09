@@ -282,6 +282,7 @@ internal class PetWindow(
     private fun updateReaction() {
         pet.incomingCall = alert?.isIncomingCall == true
         val phase = snap.power.phase
+        pet.chargingLight = phase == PowerPhase.CHARGING
         val powering = phase == PowerPhase.CHARGING || phase == PowerPhase.FULL
         val percent = snap.power.percent
         pet.powerRing = if (powering && percent != null) ChargeRing(percent, phase == PowerPhase.CHARGING) else null

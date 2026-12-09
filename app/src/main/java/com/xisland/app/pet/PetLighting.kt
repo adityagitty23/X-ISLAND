@@ -27,6 +27,7 @@ internal data class PetLight(
     val keyColour: Int = 0xFFFFF3E9.toInt(),
     val fillColour: Int = 0xFFB5A1F3.toInt(),
     val glowColour: Int = 0xFFF2B6A7.toInt(),
+    val effects: Set<LightingEffect> = emptySet(),
 )
 
 /** Shape-local optical layers, built only when lighting/theme settings change. */
@@ -40,6 +41,7 @@ internal class PetLightingRenderer(light: PetLight, theme: PetTheme) {
     private val faces: Array<Paint>
     private val rims: Array<Paint>
     private val halo: Array<Paint>
+    private val haloColors: IntArray
 
     init {
         val surfaces = mutableListOf<Paint>()
@@ -127,17 +129,23 @@ internal class PetLightingRenderer(light: PetLight, theme: PetTheme) {
                 color = tint(light.glowColour, glowStrength * haloBoost * (.10f + .18f * i))
             }
         }
+        haloColors = IntArray(halo.size) { halo[it].color }
     }
 
     private fun line(from: Float, to: Float, colors: IntArray, stops: FloatArray) =
         LinearGradient(50 + from * dx, 50 + from * dy, 50 + to * dx, 50 + to * dy,
             colors, stops, Shader.TileMode.CLAMP)
 
-    fun drawHalo(canvas: Canvas, shape: Path) {
+    fun drawHalo(canvas: Canvas, shape: Path, opacity: Float = 1f, hueColour: Int = 0) {
         if (halo.isEmpty()) return
         val save = canvas.save()
         canvas.clipOutPath(shape)
-        for (paint in halo) canvas.drawPath(shape, paint)
+        for (i in halo.indices) {
+            val color = haloColors[i]
+            val rgb = (if (hueColour == 0) color else hueColour) and 0x00FFFFFF
+            halo[i].color = rgb or ((((color ushr 24) * opacity).roundToInt().coerceIn(0, 255)) shl 24)
+            canvas.drawPath(shape, halo[i])
+        }
         canvas.restoreToCount(save)
     }
 

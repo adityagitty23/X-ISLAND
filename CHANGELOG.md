@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-pet-alpha17
+
+- Add moving reflection, breathing rear glow, charging energy rim, liquid highlights, soft light pulse and dynamic colour glow as independently selectable effects.
+- Share rendering between the Customize preview and floating pet. The charging rim appears only when Android reports active charging and remains separate from the percentage ring.
+- Pause lighting animation with Reduce Motion, the system animation setting or Battery Saver. No new permission or background work.
+- Compile and sign without separate unit, lint, emulator or phone tests, as requested.
+
 ## 0.2.0-pet-alpha16
 
 - Add all 12 approved static lighting styles to Customize with a shared live pet preview.
