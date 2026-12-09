@@ -5,7 +5,7 @@ internal const val REPLY_TIMEOUT_MS = 120_000L
 internal const val MAX_REPLY_LENGTH = 500
 
 internal fun quickRepliesEnabled(prefs: AlertPreferences, pkg: String): Boolean =
-    pkg == WHATSAPP_PACKAGE && prefs.enabled && prefs.showContent && prefs.whatsAppReplies && pkg in prefs.packages
+    pkg == WHATSAPP_PACKAGE && prefs.enabled && prefs.showContent && prefs.whatsAppReplies && prefs.includes(pkg)
 
 internal data class ReplyActionPolicy(
     val replySemantic: Boolean,

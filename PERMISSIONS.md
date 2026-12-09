@@ -7,7 +7,7 @@
 | Boot completed | Optional behavior, off by default | Start the previously enabled pet after reboot and unlock only if the user enables Restore after phone restart |
 | Post notifications | Optional | Foreground service notification visibility, timer-finished alert and optional quiet self-test; denial does not automatically revoke listener access or stop the clock |
 | Camera | Optional, requested only when flashlight is tapped | Control the torch through public CameraManager APIs; no capture |
-| Notification access | Optional; off until granted and enabled | Mirror new notices from explicitly selected apps while pet is enabled and unlocked; optional app-supplied WhatsApp reply action; no dismissal access used |
+| Notification access | Requires an explicit Android grant; active with the running pet | Mirror eligible personal-profile notices while unlocked; fresh setup includes all apps, individual exceptions available; optional app-supplied WhatsApp reply action; no dismissal access used |
 | Notification policy access | No | Do not enable broad DND merely to hide another app's popup; evaluate only opt-in policies |
 | Accessibility, storage, microphone, screen capture, internet | No | Not required by this build |
 

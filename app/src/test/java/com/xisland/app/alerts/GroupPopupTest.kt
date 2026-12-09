@@ -6,7 +6,7 @@ import org.junit.Test
 class GroupPopupTest {
     private val pkg = "chat.example"
     private val mail = "mail.example"
-    private val prefs = AlertPreferences(enabled = true, packages = setOf(pkg, mail))
+    private val prefs = AlertPreferences(enabled = true, scope = AppAlertScope.SELECTED, packages = setOf(pkg, mail))
     private val group = PopupGroup(pkg, "messages")
     private val notice = PetAlert("summary", pkg, "Chat", "Sensitive title", "Sensitive text", 0L)
 

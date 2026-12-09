@@ -10,8 +10,8 @@ A native, root-free floating Android companion for Nothing Phone (2) on Android 
 - Hold for Mini Quick Settings or the current activity. Triple tap to unlock dragging; tap outside to save. Set a double-tap shortcut in Pet Studio.
 - Eight original Quick Panel icons for the existing controls. **Quick Panel labels** toggles captions without removing accessible action names.
 - Local timer and stopwatch, charging/battery status, and controls that open Android panels or toggle the actual flashlight with consent.
-- Optional animated app notification popups for every selected app, including an app-name-only fallback for grouped alerts. Grant Notification access in Pet Studio, choose apps, then turn on **Show pet popups**. The original stays in the shade. Use **Send quiet test notification** to check listener delivery and **Android popup settings** to reach each chosen app’s Android controls, or **Android category for last alert** when a recent eligible individual alert provides a category. X-ISLAND does not disable heads-up popups automatically.
-- Conditional **WhatsApp quick replies** under Pet notifications. Enable message text and select WhatsApp first. An eligible popup offers **Reply**; the composer hands off only if the original Android action is still active when you press **Send**. This requires device validation.
+- Animated notifications from all eligible apps are on by default after granting Android Notification access and starting the pet. New apps are included in All apps mode. Use **Choose apps** for exceptions or selected-only mode; upgrades retain saved choices. The original stays in the shade. Use **Send quiet test notification** to check listener delivery and **Android popup settings** to reach each chosen app’s Android controls, or **Android category for last alert** when a recent eligible individual alert provides a category. X-ISLAND does not disable heads-up popups automatically.
+- Conditional **WhatsApp quick replies** under Pet notifications. Enable message text and allow WhatsApp alerts first. An eligible popup offers **Reply**; the composer hands off only if the original Android action is still active when you press **Send**. This requires device validation.
 - The pet is hidden while locked and is restored after unlock. Whole-phone restart restoration is a separate opt-in toggle. Confirm both on-device.
 - Portrait/landscape geometry and independently saved positions; system blur behind the expanded panel when Android exposes it, with a dim fallback.
 
@@ -34,3 +34,5 @@ The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. See [device
 See [Advanced Visual Engine](VISUAL_ENGINE.md) for the 14 approved upgrades and their implementation status.
 
 See the [approved theme defaults and current Android implementation](THEME_SPECIFICATION.md).
+
+See the [master specification](MASTER_SPECIFICATION.md), [main APK design](UI_DESIGN_SYSTEM.md) and [known limitations](KNOWN_LIMITATIONS.md) for scope and acceptance gates.

@@ -6,7 +6,7 @@ import org.junit.Test
 class PopupCategoryTest {
     private val pkg = "com.whatsapp"
     private val preview = AppAlertStatus(pkg, "WhatsApp", 1_000L, ReportStage.OPENED, "actual-channel")
-    private val prefs = AlertPreferences(enabled = true, packages = setOf(pkg))
+    private val prefs = AlertPreferences(enabled = true, scope = AppAlertScope.SELECTED, packages = setOf(pkg))
 
     @Test fun onlyEligibleIndividualAlertsCanExposeActualCategory() {
         assertEquals("custom_id", channelShortcutId("custom_id", PopupRoute.IMMEDIATE))

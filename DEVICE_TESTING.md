@@ -111,3 +111,11 @@ Aditya confirmed the alpha06 quiet test displayed a bubble on his Nothing Phone 
    or be restored. Check no exposed composer for work-profile or unsupported actions and test
    toggling access/permissions separately.
 5. Use a quiet X-ISLAND self-test plus an unselected-app notification. Neither should show Reply.
+
+## Alpha11 default and exclusion checks (not yet executed on device)
+
+1. On a clean setup, start the pet but do not grant Notification access. Verify no mirroring. Grant access and verify app-name-only popups from fresh real WhatsApp plus at least one unrelated app, without opening Choose apps. Verify the original notifications remain in the shade.
+2. Install another app that really posts a notification. In All apps mode its eligible events should require no new setting. No personal notification history should appear or survive app restart.
+3. Open Choose apps, search and disable only one app, then tap Save. Retest that app and another app. Deselect all plus Save should include neither present nor future apps; enable only one and retest. Select all plus Save should reset app exceptions.
+4. Update over alpha10 with a selected allowlist. Verify its switches, global Off, and the existing privacy choices are preserved. Select all in this case to adopt the new default policy deliberately.
+5. Validate quiet self-test, real alert delivery, privacy/profile exclusion, unlocked preview and the optional WhatsApp reply separately. Do not use a personal screenshot containing message text as routine evidence.

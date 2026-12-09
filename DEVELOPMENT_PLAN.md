@@ -27,3 +27,24 @@ Repository baseline: `62d6b7c` from `codex/android-foundation`; work on `codex/p
 ## Additive visual update
 
 [VISUAL_ENGINE.md](VISUAL_ENGINE.md) maps the 14 approved visual upgrades onto this roadmap. Prioritize screen-wake and notification reliability, then autonomous expressions, before layering in broader effects. This does not discard original milestones or require restarting development.
+
+## Latest forward execution milestones
+
+The [master specification](MASTER_SPECIFICATION.md) expands the original phases into the current
+29-studio scope. Apply these milestones in order of dependency; advance independent work when a
+physical device check is the only blocker, without marking that check complete.
+
+1. Foundation and APK repair (real multi-app notification acceptance first).
+2. Living Pet Engine.
+3. Advanced Visual Engine.
+4. Gestures and interactions.
+5. Main APK and Quick Settings.
+6. Complete Theme and Hybrid Engine.
+7. Core Android activities.
+8. Advanced activities and smart profiles.
+9. Privacy, performance and optimization.
+10. Final UI and device validation.
+11. Stable release.
+
+Document actual APK screenshots for each major UI before acceptance; automated tests alone
+do not establish visual quality. See [UI_DESIGN_SYSTEM](UI_DESIGN_SYSTEM.md).

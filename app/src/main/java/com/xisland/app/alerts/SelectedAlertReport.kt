@@ -16,7 +16,7 @@ internal fun channelShortcutId(id: String?, route: PopupRoute): String? =
     id?.takeIf { route == PopupRoute.IMMEDIATE && it.isNotBlank() && it.length <= 256 && it.none(Char::isISOControl) }
 
 internal fun AppAlertStatus.categoryToOpen(preferences: AlertPreferences, now: Long): String? =
-    channelId?.takeIf { preferences.enabled && pkg in preferences.packages && now - postedAt in 0 until CATEGORY_SHORTCUT_MS }
+    channelId?.takeIf { preferences.enabled && preferences.includes(pkg) && now - postedAt in 0 until CATEGORY_SHORTCUT_MS }
 
 internal fun groupReportStage(accepted: Boolean, previous: AppAlertStatus?, pkg: String, now: Long): ReportStage? = when {
     accepted -> ReportStage.GROUP_WAIT

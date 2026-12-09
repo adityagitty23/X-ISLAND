@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-pet-alpha11
+
+- Fresh setups mirror eligible new alerts from all apps after Notification access and a running pet, including newly installed apps.
+- Add all/selected modes, app search, individual switches, Select all and Deselect all. Preserve previously saved selections and global enable/disable choices.
+- Keep app-name-only defaults and no cancellation of originals. Drop grouped work on policy changes; do not retain report labels from secret alerts or other profiles.
+- Record the finalized 29-studio scope and separate device acceptance from build verification.
+
 ## 0.2.0-pet-alpha10
 
 - Add optional WhatsApp quick replies from eligible individual notifications. Requires selected WhatsApp, unlocked message previews and the separate replies switch.

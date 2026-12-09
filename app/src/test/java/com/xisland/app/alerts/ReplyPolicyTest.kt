@@ -4,7 +4,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ReplyPolicyTest {
-    private val prefs = AlertPreferences(true, true, setOf(WHATSAPP_PACKAGE, "other.app"), true)
+    private val prefs = AlertPreferences(true, true, setOf(WHATSAPP_PACKAGE, "other.app"), true, AppAlertScope.SELECTED)
     private val action = ReplyActionPolicy(true, false, true, true, true, true, "reply")
 
     @Test fun requiresWhatsAppSelectionMessagePreviewAndSeparateOptIn() {

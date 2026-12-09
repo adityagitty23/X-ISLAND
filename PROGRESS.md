@@ -82,3 +82,17 @@ Gradle assemble, 62 unit tests and Android lint passed; verified package, Androi
 APK version, signer continuity, 16 KB alignment, unexported composer and unchanged permissions.
 No live WhatsApp messages were sent in development. End-to-end notification and reply behavior
 remains to be checked on the Nothing Phone (2).
+
+## Alpha11 default notification scope and finalized release scope
+
+Fresh setup defaults to all eligible personal-profile app alerts once Android Notification access
+is granted and the pet is running. All apps includes newly installed apps without collecting an
+inventory. The user can keep exceptions, search for visible apps, or choose a selected-only list.
+Saved settings upgrade without silently enabling additional apps. The app still preserves Android's
+original notifications and hides text by default. Secret and other-profile alerts are not retained
+in the report. The finalized 29-studio scope, UI acceptance protocol and Android restrictions
+are documented separately from working features.
+
+Gradle assemble, 68 unit tests and Android lint passed. Verified package/version, Android 16 target,
+matching signer, 16 KB alignment and unchanged permissions. Real multi-app popup delivery still
+requires Nothing Phone (2) validation; the prior quiet test only verified the local diagnostic.

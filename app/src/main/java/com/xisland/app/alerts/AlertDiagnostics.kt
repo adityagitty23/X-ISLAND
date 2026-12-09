@@ -63,7 +63,7 @@ internal object AlertDiagnostics {
 
     fun sendTest(context: Context) {
         val prefs = PetAlertSettings.preferences.value
-        val setup = popupSetup(hasNotificationAccess(context), connected.value, IslandStore.overlay.value, prefs.enabled, prefs.packages.isNotEmpty())
+        val setup = popupSetup(hasNotificationAccess(context), connected.value, IslandStore.overlay.value, prefs.enabled, prefs.hasApps)
         if (!canTestPopup(setup)) return
         if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             testState.value = PopupTestStep.POST_BLOCKED

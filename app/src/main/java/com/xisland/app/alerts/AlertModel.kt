@@ -3,12 +3,35 @@ package com.xisland.app.alerts
 internal const val PREVIEW_LIFETIME_MS = 7_000L
 internal const val DUPLICATE_INTERVAL_MS = 1_500L
 
+internal enum class AppAlertScope { ALL, SELECTED }
+
+internal fun alertScopeFromStorage(value: String?, hasLegacyChoices: Boolean): AppAlertScope =
+    AppAlertScope.entries.firstOrNull { it.name == value }
+        ?: if (hasLegacyChoices || value != null) AppAlertScope.SELECTED else AppAlertScope.ALL
+
 internal data class AlertPreferences(
-    val enabled: Boolean = false,
+    val enabled: Boolean = true,
     val showContent: Boolean = false,
     val packages: Set<String> = emptySet(),
-    val whatsAppReplies: Boolean = false
-)
+    val whatsAppReplies: Boolean = false,
+    val scope: AppAlertScope = AppAlertScope.ALL,
+    val excludedPackages: Set<String> = emptySet()
+) {
+    val hasApps: Boolean get() = scope == AppAlertScope.ALL || packages.isNotEmpty()
+
+    fun includes(pkg: String): Boolean = pkg.isNotBlank() && when (scope) {
+        AppAlertScope.ALL -> pkg !in excludedPackages
+        AppAlertScope.SELECTED -> pkg in packages
+    }
+
+    fun withApp(pkg: String, allow: Boolean): AlertPreferences = when (scope) {
+        AppAlertScope.ALL -> copy(excludedPackages = if (allow) excludedPackages - pkg else excludedPackages + pkg)
+        AppAlertScope.SELECTED -> copy(packages = if (allow) packages + pkg else packages - pkg)
+    }
+
+    fun selectAll() = copy(scope = AppAlertScope.ALL, excludedPackages = emptySet())
+    fun deselectAll() = copy(scope = AppAlertScope.SELECTED, packages = emptySet())
+}
 internal data class IncomingAlert(
     val packageName: String,
     val ownPackage: Boolean = false,
@@ -25,7 +48,7 @@ internal fun popupRoute(
     preferences: AlertPreferences, incoming: IncomingAlert, overlayRunning: Boolean, unlocked: Boolean
 ): PopupRoute = when {
     !preferences.enabled || !overlayRunning || !unlocked || incoming.ownPackage ||
-        incoming.packageName !in preferences.packages -> PopupRoute.NONE
+        !preferences.includes(incoming.packageName) -> PopupRoute.NONE
     incoming.anotherProfile -> PopupRoute.PROFILE
     incoming.secret -> PopupRoute.PRIVATE
     incoming.ongoing || incoming.deferredCategory -> PopupRoute.DEFERRED

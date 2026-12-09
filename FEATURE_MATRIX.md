@@ -14,7 +14,7 @@
 | Expansion, blur and motion | Partial / restricted | Interruptible spring panel and cross-window blur with dim fallback implemented; no claim of all 18 expansion presets or 120 Hz hardware validation. Cannot blur status bar icons from application overlay |
 | Mini Quick Settings | Partial | Internet, Bluetooth, Display and Volume open Android controls. Flashlight uses CameraManager after grant. Studio/timer/stopwatch real. Eight original icon tiles with optional, accessible captions; custom per-icon materials, advanced tiles, live sliders and fully customizable layouts pending |
 | Timer/stopwatch/charging | Partial | Foreground local single clock, start/pause/resume/clear, timer completion notification if allowed, actual battery/charging status; laps, multi-timer, exact wake alerts and full charging modes pending |
-| Notification popups | Partial; device retest pending | Opt-in listener, selected apps, app-only/optional text, short-lived popup, grouped app-name fallback, one last-event status, no cancellation. Listener setup, a quiet real Android diagnostic, side-placement fallback, and user-facing app and recent-channel settings shortcuts are available. App-side native heads-up suppression is restricted; video reveal remains pending. |
+| Notification popups | Partial; device retest pending | Opt-in Android listener; all eligible apps by default on fresh setup, exceptions and selected-only mode, app-only/optional text, grouped fallback and one last-event status. No notification cancellation. Listener setup, a quiet real Android diagnostic, side-placement fallback, and user-facing app and recent-channel settings shortcuts are available. App-side native heads-up suppression is restricted; video reveal remains pending. |
 | WhatsApp reply | Partial; device validation pending | Opt-in short-lived private composer, explicit Send with active-source revalidation and a real WhatsApp free-form Reply action; unavailable on summaries, lock screen and unsupported notifications |
 | Video/gaming and selected apps | Pending / restricted | Only hide when locally verified by a supported signal; no blanket video detection claim |
 | Music, calls, Bluetooth and earbuds | Pending / restricted | Capability-driven media/call/device events; no simulated data or unauthorized controls |
@@ -24,5 +24,7 @@
 | Remaining studios | Pending | Animation, Blur, Position, Quick Settings, Notification, Live Activity, Music, Charging, Sticker, Privacy and Performance, and deeper implementations within existing character settings |
 | PNG, wallpaper sync, rings and Glyph | Pending / conditional | Use photo picker, local decode, platform wallpaper colour where exposed; Glyph depends on supported Nothing APIs and device |
 | Release signing / validation | Pending | A debug APK is not a production release |
+
+Studio IDs and target scope: [MASTER_SPECIFICATION](MASTER_SPECIFICATION.md). Main-app design: [UI_DESIGN_SYSTEM](UI_DESIGN_SYSTEM.md).
 
 For the per-feature status of all 14 additive visual upgrades, see [VISUAL_ENGINE.md](VISUAL_ENGINE.md).

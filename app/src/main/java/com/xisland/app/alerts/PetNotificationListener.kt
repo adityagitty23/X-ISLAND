@@ -19,6 +19,7 @@ class PetNotificationListener : NotificationListenerService() {
     private var connected = false
     private val main = Handler(Looper.getMainLooper())
     private val groups = GroupPopupBuffer()
+    private var groupRevision = -1L
     private val deliverGrouped = Runnable { flushGrouped() }
     private val keyguard by lazy { getSystemService(KeyguardManager::class.java) }
     private val power by lazy { getSystemService(PowerManager::class.java) }
@@ -57,13 +58,21 @@ class PetNotificationListener : NotificationListenerService() {
         groups.nextDue()?.let { main.postAtTime(deliverGrouped, it) }
     }
 
+    private fun syncGroupPolicy() {
+        val revision = PetAlertSettings.revision
+        if (groupRevision == revision) return
+        groupRevision = revision
+        groups.clear()
+    }
+
     private fun flushGrouped() {
+        syncGroupPolicy()
         val now = SystemClock.uptimeMillis()
         val due = groups.drain(now)
         if (canShowNow()) {
             val prefs = PetAlertSettings.preferences.value
             for (alert in due) {
-                if (prefs.enabled && alert.packageName in prefs.packages) emit(alert.copy(postedAt = now))
+                if (prefs.enabled && prefs.includes(alert.packageName)) emit(alert.copy(postedAt = now))
             }
         } else groups.clear()
         scheduleGrouped()
@@ -89,7 +98,8 @@ class PetNotificationListener : NotificationListenerService() {
             }
             return
         }
-        if (pkg !in prefs.packages) return
+        if (!prefs.includes(pkg)) return
+        syncGroupPolicy()
         val n = sbn.notification
         val ranking = Ranking()
         val ranked = rankingMap.getRanking(sbn.key, ranking)
@@ -103,7 +113,8 @@ class PetNotificationListener : NotificationListenerService() {
             deferredCategory = n.category in deferred, interceptedByDnd = interrupted
         )
         val route = popupRoute(prefs, candidate, overlayRunning = true, unlocked = true)
-        if (route == PopupRoute.NONE) return
+        // No package metadata from work/other profiles or secret alerts is retained.
+        if (route == PopupRoute.NONE || route == PopupRoute.PROFILE || route == PopupRoute.PRIVATE) return
         val label = previewText(runCatching {
             val info = packageManager.getApplicationInfo(pkg, PackageManager.ApplicationInfoFlags.of(0))
             packageManager.getApplicationLabel(info)
@@ -131,11 +142,9 @@ class PetNotificationListener : NotificationListenerService() {
                     replyPostTime = sbn.postTime.takeIf { nativeReply != null }),
                     channelShortcutId((if (ranked) ranking.channel?.id else null) ?: n.channelId, route))
             }
-            PopupRoute.PROFILE -> SelectedAlertReport.set(pkg, label, now, ReportStage.PROFILE)
-            PopupRoute.PRIVATE -> SelectedAlertReport.set(pkg, label, now, ReportStage.PRIVATE)
             PopupRoute.DEFERRED -> SelectedAlertReport.set(pkg, label, now, ReportStage.DEFERRED)
             PopupRoute.ANDROID_BLOCKED -> SelectedAlertReport.set(pkg, label, now, ReportStage.ANDROID_BLOCKED)
-            PopupRoute.NONE -> Unit
+            PopupRoute.NONE, PopupRoute.PROFILE, PopupRoute.PRIVATE -> Unit
         }
     }
 

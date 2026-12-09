@@ -4,7 +4,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PetAlertTest {
-    private val enabled = AlertPreferences(enabled = true, packages = setOf("com.whatsapp"))
+    private val enabled = AlertPreferences(enabled = true, scope = AppAlertScope.SELECTED, packages = setOf("com.whatsapp"))
     private val message = IncomingAlert("com.whatsapp")
     @Test fun requiresOptInUnambiguousAppSelectionAndVisiblePet() {
         assertTrue(canMirror(enabled, message, true, true))

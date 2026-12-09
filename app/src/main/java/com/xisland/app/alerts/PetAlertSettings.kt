@@ -8,23 +8,34 @@ internal object PetAlertSettings {
     private val state = MutableStateFlow(AlertPreferences())
     val preferences = state.asStateFlow()
     private var loaded = false
+    var revision = 0L
+        private set
     private fun prefs(context: Context) = context.getSharedPreferences("notification_preferences", Context.MODE_PRIVATE)
 
     fun load(context: Context) {
         if (loaded) return
         loaded = true
         val p = prefs(context)
-        state.value = AlertPreferences(p.getBoolean("enabled", false), p.getBoolean("show_content", false),
-            p.getStringSet("packages", emptySet()).orEmpty().toSet(), p.getBoolean("whatsapp_replies", false))
+        state.value = AlertPreferences(
+            enabled = p.getBoolean("enabled", true),
+            showContent = p.getBoolean("show_content", false),
+            packages = p.getStringSet("packages", emptySet()).orEmpty().toSet(),
+            whatsAppReplies = p.getBoolean("whatsapp_replies", false),
+            scope = alertScopeFromStorage(p.getString("app_scope", null), p.contains("packages")),
+            excludedPackages = p.getStringSet("excluded_packages", emptySet()).orEmpty().toSet()
+        )
     }
 
     fun save(context: Context, next: AlertPreferences) {
-        // Drop the current preview immediately when privacy settings or the allowlist change.
+        // Drop current and queued previews after permission, privacy, or scope preferences change.
+        if (next == state.value) return
+        revision++
         PetReplyCoordinator.clear()
         PetAlertFeed.clear()
         SelectedAlertReport.clear()
         state.value = next
         prefs(context).edit().putBoolean("enabled", next.enabled).putBoolean("show_content", next.showContent)
-            .putStringSet("packages", next.packages.toSet()).putBoolean("whatsapp_replies", next.whatsAppReplies).apply()
+            .putStringSet("packages", next.packages.toSet()).putBoolean("whatsapp_replies", next.whatsAppReplies)
+            .putString("app_scope", next.scope.name).putStringSet("excluded_packages", next.excludedPackages.toSet()).apply()
     }
 }
