@@ -6,7 +6,8 @@ internal const val DUPLICATE_INTERVAL_MS = 1_500L
 internal data class AlertPreferences(
     val enabled: Boolean = false,
     val showContent: Boolean = false,
-    val packages: Set<String> = emptySet()
+    val packages: Set<String> = emptySet(),
+    val whatsAppReplies: Boolean = false
 )
 internal data class IncomingAlert(
     val packageName: String,
@@ -44,11 +45,12 @@ internal data class PetAlert(
     val title: String? = null,
     val content: String? = null,
     val postedAt: Long,
-    val testTag: String? = null
+    val testTag: String? = null,
+    val replyPostTime: Long? = null
 ) {
     val expiresAt: Long get() = postedAt + PREVIEW_LIFETIME_MS
     fun samePresentation(other: PetAlert): Boolean =
-        key == other.key && title == other.title && content == other.content
+        key == other.key && title == other.title && content == other.content && replyPostTime == other.replyPostTime
 }
 
 internal fun isDuplicate(previous: PetAlert?, next: PetAlert) =

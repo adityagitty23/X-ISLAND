@@ -28,7 +28,7 @@ Each control is modeled as an action, custom 24-unit Canvas glyph, short caption
 
 ## Notification foundation
 
-`PetNotificationListener` is enabled only through Android's Notification access settings. `PetAlertSettings` keeps authorization, app selection and the optional text-preview choice separate from appearance. Only newly posted events from selected apps in the current user profile are eligible while the overlay is running and unlocked. Content extraction happens after eligibility and only when explicitly enabled. The feed contains one short-lived in-memory presentation and never fetches notification history, calls cancellation APIs, or stores raw notifications. A compact, secure, non-modal popup window renders native text adjacent to the pet and respects the safe area. Screen-off, expiry, removal, dismissal and permission disconnect clear its state. No content capture, DND modification, network transport or RemoteInput yet. The Studio exposes access and connection separately and can request a documented listener rebind only when access is already granted. The optional quiet self-test posts a real own-package notification with a short-lived token; ordinary own-package notices still cannot be mirrored. A successful popup state means WindowManager accepted the window, not that a physical viewer has confirmed seeing it. A bounded placement search keeps the popup clear of both the pet and any open panel.
+`PetNotificationListener` is enabled only through Android's Notification access settings. `PetAlertSettings` keeps authorization, app selection and the optional text-preview choice separate from appearance. Only newly posted events from selected apps in the current user profile are eligible while the overlay is running and unlocked. Content extraction happens after eligibility and only when explicitly enabled. The feed contains one short-lived in-memory presentation and does not fetch notification history, call cancellation APIs, or store raw notifications. A compact, secure, non-modal popup window renders native text adjacent to the pet and respects the safe area. Screen-off, expiry, removal, dismissal and permission disconnect clear its state. No screen capture, DND modification or network transport. An opt-in RemoteInput adapter is described below. The Studio exposes access and connection separately and can request a documented listener rebind only when access is already granted. The optional quiet self-test posts a real own-package notification with a short-lived token; ordinary own-package notices still cannot be mirrored. A successful popup state means WindowManager accepted the window, not that a physical viewer has confirmed seeing it. A bounded placement search keeps the popup clear of both the pet and any open panel.
 
 A small in-memory group buffer tracks eligible summaries for roughly half a second across all selected apps. A nearby child notification wins; if only the summary arrives, the pet can show an app-name-only bubble without reading group text. Removed summaries, changed app selection, lock state and disabled overlay are respected before flushing. The Studio keeps one ephemeral outcome for the last selected-app event, not a history.
 
@@ -53,3 +53,12 @@ body/eyes and panel/tiles/bubble linked, while component overrides are stored in
 `PetMaterialArt` paints clipped native layers for views and overlay surfaces. The notification
 window receives only the resolved bubble material; eligibility and delivery state are not
 part of theme configuration. See [THEME_SPECIFICATION](THEME_SPECIFICATION.md).
+
+### Reply action lifetime
+
+A WhatsApp popup can expose Reply only if previews and replies are enabled and Android delivered a
+unique supported action from that package and profile. The listener re-reads that notification by
+key and platform post time after a tap and again before Send, checking active state, privacy,
+ranking and exact action identity. The reply coordinator grants one in-memory token to an unexported
+composer and consumes it before handing off the text. Backgrounding or screen-off clears the draft;
+no RemoteInput payload is persisted. The SDK handoff is distinct from message delivery.

@@ -122,7 +122,7 @@ internal fun PetDashboard(overlayAllowed: Boolean, notificationAccess: Boolean,
                     Selector("Double-tap shortcut", a.shortcut.label, PetShortcut.entries.map { it.label }) {
                         update(a.copy(shortcut = PetShortcut.entries[it]))
                     }
-                    Text("Test build · In-pet replies and third-party live activities are not in this build.")
+                    Text("Test build · WhatsApp replies depend on the notification. Other third-party live activities are not in this build.")
                 }
             }
         }

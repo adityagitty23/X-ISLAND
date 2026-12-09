@@ -21,6 +21,7 @@ import com.xisland.app.R
 import com.xisland.app.core.*
 import com.xisland.app.alerts.PetAlertFeed
 import com.xisland.app.alerts.PetAlertSettings
+import com.xisland.app.alerts.PetReplyCoordinator
 import com.xisland.app.alerts.SelectedAlertReport
 import com.xisland.app.pet.PetSettings
 import com.xisland.app.pet.PetWindow
@@ -187,6 +188,7 @@ class IslandService : Service() {
         handler.removeCallbacks(wakeRetry)
         PetAlertFeed.clear()
         SelectedAlertReport.clearCategory()
+        PetReplyCoordinator.clear()
         overlay.suspendForLock()
     }
 
@@ -301,6 +303,7 @@ class IslandService : Service() {
         scope.cancel()
         PetAlertFeed.clear()
         SelectedAlertReport.clearCategory()
+        PetReplyCoordinator.clear()
         PetAlertFeed.resetDismissal()
         handler.removeCallbacks(wakeRetry)
         if (displayRegistered) displayManager.unregisterDisplayListener(displayListener)

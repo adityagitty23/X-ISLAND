@@ -12,6 +12,7 @@ import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import com.xisland.app.pet.PetTheme
 import com.xisland.app.pet.PetSurfaceDrawable
 import kotlin.math.roundToInt
@@ -32,6 +33,18 @@ internal class PetPopupWindow(private val context: Context) {
         addView(title)
         addView(body)
     }
+    private val reply = line(12f, 1, true).apply {
+        text = "Reply"
+        contentDescription = "Reply in WhatsApp"
+        gravity = Gravity.CENTER
+        visibility = View.GONE
+        filterTouchesWhenObscured = true
+        setOnClickListener {
+            val alert = shown ?: return@setOnClickListener
+            if (PetReplyCoordinator.open(context, alert)) PetAlertFeed.dismiss(alert.key)
+            else Toast.makeText(context, "Reply isn’t available. Open WhatsApp to respond.", Toast.LENGTH_SHORT).show()
+        }
+    }
     private val dismiss = line(23f, 1, false).apply {
         text = "×"
         contentDescription = "Dismiss pet popup"
@@ -43,6 +56,7 @@ internal class PetPopupWindow(private val context: Context) {
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(13), dp(3), dp(2), dp(3))
         addView(textColumn, LinearLayout.LayoutParams(0, -1, 1f))
+        addView(reply, LinearLayout.LayoutParams(dp(54), -1))
         addView(dismiss, LinearLayout.LayoutParams(dp(45), -1))
     }
     private val params = WindowManager.LayoutParams(1, 1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -59,8 +73,13 @@ internal class PetPopupWindow(private val context: Context) {
         expandedPanel: ScreenBox? = null): Boolean {
         if (alert.expiresAt <= SystemClock.uptimeMillis()) { hide(); return false }
         val content = listOfNotNull(alert.title, alert.content).joinToString(" · ").ifBlank { "New notification" }
-        val destination = positionPopup(screen, pet, dp(275), dp(if (content.length > 54) 82 else 64), dp(5), expandedPanel, minimumSideWidth = dp(160))
-            ?: run { hide(); return false }
+        val wantsReply = alert.replyPostTime != null
+        val destination = positionPopup(screen, pet, dp(275), dp(if (content.length > 54) 82 else 64), dp(5), expandedPanel,
+            minimumSideWidth = dp(if (wantsReply) 205 else 160))
+            ?: if (wantsReply) positionPopup(screen, pet, dp(275), dp(if (content.length > 54) 82 else 64),
+                dp(5), expandedPanel, minimumSideWidth = dp(160)) else null
+        if (destination == null) { hide(); return false }
+        val showReply = wantsReply && destination.width >= dp(205)
         val changed = shown != alert || appearance != theme
         if (changed) {
             title.text = alert.appLabel
@@ -68,10 +87,12 @@ internal class PetPopupWindow(private val context: Context) {
             title.setTextColor(theme.panelInk.toInt())
             body.setTextColor(theme.panelInk.toInt())
             dismiss.setTextColor(theme.panelInk.toInt())
+            reply.setTextColor(theme.panelInk.toInt())
             root.background = PetSurfaceDrawable(context, theme, 21, accentEdge = true)
             shown = alert
             appearance = theme
         }
+        reply.visibility = if (showReply) View.VISIBLE else View.GONE
         if (attached && placement == destination) return true
         placement = destination
         params.x = destination.x; params.y = destination.y

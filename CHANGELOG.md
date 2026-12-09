@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-pet-alpha10
+
+- Add optional WhatsApp quick replies from eligible individual notifications. Requires selected WhatsApp, unlocked message previews and the separate replies switch.
+- Use the actual Android free-form Reply action. A private composer opens by tap, expires after two minutes, and hands off to WhatsApp only on explicit Send after rechecking the same active notification.
+- Prevent replies to grouped summaries or stale, removed, private, managed-profile or unsupported notifications. Never retain drafts or automatically send messages.
+- Device validation is still required. WhatsApp or Android may omit the action; the original notification is not canceled by X-ISLAND.
+
 ## 0.2.0-pet-alpha09
 
 - Try a narrower side placement when a popup does not fit vertically, without covering the pet or expanded panel.

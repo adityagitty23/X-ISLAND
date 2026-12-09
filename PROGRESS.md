@@ -69,3 +69,16 @@ Existing selected-app policy, quiet test and privacy filters are preserved.
 
 Gradle assemble, 57 unit tests and Android lint passed; verified Android 16 target, signer continuity,
 16 KB alignment and APK version. The actual settings page and real app delivery still need device checks.
+
+## Alpha10 conditional WhatsApp reply
+
+Added an opt-in Reply entry on eligible WhatsApp popups, backed by the installed app's native
+reply action. The unexported composer requires an explicit Send, revalidates the same active
+notification and releases no draft to storage. If the notification cannot be verified or Android
+did not expose a supported reply action, it fails closed. No system permission was added and
+X-ISLAND does not cancel the source notification.
+
+Gradle assemble, 62 unit tests and Android lint passed; verified package, Android 16 target,
+APK version, signer continuity, 16 KB alignment, unexported composer and unchanged permissions.
+No live WhatsApp messages were sent in development. End-to-end notification and reply behavior
+remains to be checked on the Nothing Phone (2).

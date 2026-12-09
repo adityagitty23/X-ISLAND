@@ -76,6 +76,11 @@ internal fun NotificationStudio(access: Boolean, openAccess: () -> Unit, sendTes
     }
     Text(if (prefs.showContent) "Message text is shown briefly on your screen, never saved or sent."
          else "Popups show only the app name by default.")
+    AlertSwitch("WhatsApp quick replies", prefs.whatsAppReplies,
+        prefs.whatsAppReplies || (access && prefs.enabled && prefs.showContent && WHATSAPP_PACKAGE in prefs.packages)) { on ->
+        PetAlertSettings.save(context, prefs.copy(whatsAppReplies = on))
+    }
+    Text("Select WhatsApp and allow unlocked message text first. Reply appears only when WhatsApp offers a supported action.")
     Text(when (setup) {
         PopupSetup.GRANT_ACCESS -> "Grant Notification access in Android Settings."
         PopupSetup.CONNECT -> "Android granted access, but the listener isn’t connected yet."

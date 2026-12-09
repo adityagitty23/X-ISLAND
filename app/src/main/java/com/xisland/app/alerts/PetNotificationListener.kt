@@ -29,6 +29,7 @@ class PetNotificationListener : NotificationListenerService() {
         connected = true
         AlertDiagnostics.listenerConnected(true)
         PetAlertSettings.load(applicationContext)
+        PetReplyCoordinator.bind(this)
     }
 
     override fun onListenerDisconnected() { resetDelivery() }
@@ -40,6 +41,7 @@ class PetNotificationListener : NotificationListenerService() {
 
     private fun resetDelivery() {
         connected = false
+        PetReplyCoordinator.unbind(this)
         AlertDiagnostics.listenerConnected(false)
         main.removeCallbacks(deliverGrouped)
         groups.clear()
@@ -75,6 +77,7 @@ class PetNotificationListener : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap) {
+        PetReplyCoordinator.clearWhenSourceChanges(sbn.key)
         if (!canShowNow()) return
         val prefs = PetAlertSettings.preferences.value
         val pkg = sbn.packageName
@@ -121,7 +124,11 @@ class PetNotificationListener : NotificationListenerService() {
                     previewText(n.extras?.getCharSequence(Notification.EXTRA_TITLE), 65) to
                         previewText(n.extras?.getCharSequence(Notification.EXTRA_TEXT), 140)
                 }.getOrDefault(null to null) else null to null
-                emit(PetAlert(sbn.key, pkg, label, title, body?.takeUnless { it == title }, now),
+                val nativeReply = if (quickRepliesEnabled(prefs, pkg)) {
+                    runCatching { replyFrom(sbn) }.getOrNull()
+                } else null
+                emit(PetAlert(sbn.key, pkg, label, title, body?.takeUnless { it == title }, now,
+                    replyPostTime = sbn.postTime.takeIf { nativeReply != null }),
                     channelShortcutId((if (ranked) ranking.channel?.id else null) ?: n.channelId, route))
             }
             PopupRoute.PROFILE -> SelectedAlertReport.set(pkg, label, now, ReportStage.PROFILE)
@@ -132,7 +139,45 @@ class PetNotificationListener : NotificationListenerService() {
         }
     }
 
+    /** Re-read exactly this still-active Android notification, not the alert cached by the popup. */
+    internal fun resolveReplyTarget(alert: PetAlert): NativeReplyTarget? = runCatching {
+        if (!canShowNow() || !hasNotificationAccess(this) ||
+            !quickRepliesEnabled(PetAlertSettings.preferences.value, alert.packageName)) return null
+        val source = getActiveNotifications(arrayOf(alert.key))?.singleOrNull() ?: return null
+        if (!sameReplySource(alert.key, alert.replyPostTime, source.key, source.postTime) ||
+            source.packageName != alert.packageName) return null
+        val rank = Ranking()
+        val current = currentRanking ?: return null
+        if (!current.getRanking(source.key, rank) || !rank.matchesInterruptionFilter() ||
+            rank.importance == NotificationManager.IMPORTANCE_NONE) return null
+        replyFrom(source)
+    }.getOrNull()
+
+    private fun replyFrom(source: StatusBarNotification): NativeReplyTarget? {
+        if (source.packageName != WHATSAPP_PACKAGE || source.user != Process.myUserHandle() || source.isOngoing) return null
+        val n = source.notification
+        if (n.flags and (Notification.FLAG_GROUP_SUMMARY or Notification.FLAG_FOREGROUND_SERVICE) != 0 ||
+            n.visibility == Notification.VISIBILITY_SECRET || n.category in deferred) return null
+        val label = previewText(n.extras?.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE), 80)
+            ?: previewText(n.extras?.getCharSequence(Notification.EXTRA_TITLE), 80) ?: return null
+        return n.actions.orEmpty().mapNotNull { action ->
+            val pending = action.actionIntent ?: return@mapNotNull null
+            val input = action.remoteInputs?.singleOrNull() ?: return@mapNotNull null
+            val policy = ReplyActionPolicy(
+                replySemantic = action.semanticAction == Notification.Action.SEMANTIC_ACTION_REPLY,
+                authenticatedAction = action.isAuthenticationRequired,
+                mutable = !pending.isImmutable,
+                creatorMatches = pending.creatorPackage == source.packageName && pending.creatorUserHandle == source.user,
+                backgroundAction = pending.isBroadcast || pending.isService,
+                freeFormInput = input.allowFreeFormInput,
+                resultKey = input.resultKey
+            )
+            if (canUseReplyAction(policy)) NativeReplyTarget(input, pending, label) else null
+        }.singleOrNull()
+    }
+
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        PetReplyCoordinator.clearWhenSourceChanges(sbn.key)
         if (!connected) return
         groups.remove(sbn.key)
         scheduleGrouped()

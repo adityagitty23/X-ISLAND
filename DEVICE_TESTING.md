@@ -96,3 +96,18 @@ Aditya confirmed the alpha06 quiet test displayed a bubble on his Nothing Phone 
 - After a new eligible individual alert, tap **Android category for last alert** in Pet notifications and compare it to the category shown for that same notification in the shade. Verify an absent OEM category screen falls back to app settings where Android rejects the launch.
 - Do not turn the notification category off; only change **Pop on screen** if available and wanted. Verify the original remains in the shade. Recheck quiet self-test and real selected-app delivery separately.
 - The category shortcut disappears when the pet is stopped or locked, within two minutes, on notification setting changes, and on listener disconnect. Group-only, secret or managed-profile notices must not expose a category shortcut.
+
+## Alpha10 WhatsApp reply checks (not yet executed on device)
+
+1. Select WhatsApp, enable show popups and unlocked text, then enable WhatsApp quick replies.
+2. Receive a fresh direct message while elsewhere on the unlocked phone. Check the notification
+   offers Reply in Android; if it is a grouped summary or an unsupported Android action, expect no
+   Reply in the pet. Tap Reply only on a notification from a test contact, then cancel first.
+3. Repeat with a new message. Check the composer identifies the intended conversation, enter a short
+   test reply and explicitly press Send. Verify it arrived in the expected chat, did not duplicate,
+   and distinguish any source-app notification updates from X-ISLAND cancellation.
+4. Repeat without sending: swipe away the source alert, replace it with a fresh alert, lock the
+   screen, leave the composer, take longer than two minutes, and rotate. The draft must not send
+   or be restored. Check no exposed composer for work-profile or unsupported actions and test
+   toggling access/permissions separately.
+5. Use a quiet X-ISLAND self-test plus an unselected-app notification. Neither should show Reply.

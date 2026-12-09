@@ -24,6 +24,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".alerts.PetReplyActivity" android:exported="false"
+            android:excludeFromRecents="true" android:taskAffinity="com.xisland.pet.reply"
+            android:windowSoftInputMode="adjustResize" />
         <receiver android:name=".overlay.PetBootReceiver" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
         </receiver>

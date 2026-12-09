@@ -7,7 +7,7 @@
 | Boot completed | Optional behavior, off by default | Start the previously enabled pet after reboot and unlock only if the user enables Restore after phone restart |
 | Post notifications | Optional | Foreground service notification visibility, timer-finished alert and optional quiet self-test; denial does not automatically revoke listener access or stop the clock |
 | Camera | Optional, requested only when flashlight is tapped | Control the torch through public CameraManager APIs; no capture |
-| Notification access | Optional; off until granted and enabled | Mirror new notices from explicitly selected apps while pet is enabled and unlocked; no reply or dismissal access used |
+| Notification access | Optional; off until granted and enabled | Mirror new notices from explicitly selected apps while pet is enabled and unlocked; optional app-supplied WhatsApp reply action; no dismissal access used |
 | Notification policy access | No | Do not enable broad DND merely to hide another app's popup; evaluate only opt-in policies |
 | Accessibility, storage, microphone, screen capture, internet | No | Not required by this build |
 
@@ -25,3 +25,18 @@ is not shown as text, and is removed on a settings change, overlay stop, screen 
 disconnect. The explicit shortcut opens [Android's channel settings](https://developer.android.com/reference/android/provider/Settings#ACTION_CHANNEL_NOTIFICATION_SETTINGS)
 for that app and category; it does not change any system settings. No category ID is kept for
 secret or work-profile alerts, grouped summaries, or the local diagnostic.
+
+## Optional WhatsApp quick replies
+
+Quick replies use the existing Notification access and overlay grants; no new Android permission,
+backend or WhatsApp login. They are off by default and require unlocked previews, app selection and a
+separate switch. X-ISLAND uses the actual [Android RemoteInput](https://developer.android.com/reference/android/app/RemoteInput)
+action from an active personal-profile WhatsApp notification. It does not open other actions,
+respond to group summaries, automate sending, change Android notification settings, or report
+delivery to the contact. WhatsApp can independently update its own notification.
+
+The composer is not exported, hides screenshots and recents, does not restore a draft, disables
+autofill and requests that the keyboard not learn from the draft. Android keyboards still process
+typing as usual. Drafts and capability state are not logged or saved; the session ends on
+replacement or removal, leaving the composer, opt-out, expiry, sleep or
+notification-service loss. Only explicit Send hands the typed text to the installed WhatsApp app.

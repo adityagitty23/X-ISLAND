@@ -15,15 +15,16 @@ internal object PetAlertSettings {
         loaded = true
         val p = prefs(context)
         state.value = AlertPreferences(p.getBoolean("enabled", false), p.getBoolean("show_content", false),
-            p.getStringSet("packages", emptySet()).orEmpty().toSet())
+            p.getStringSet("packages", emptySet()).orEmpty().toSet(), p.getBoolean("whatsapp_replies", false))
     }
 
     fun save(context: Context, next: AlertPreferences) {
         // Drop the current preview immediately when privacy settings or the allowlist change.
+        PetReplyCoordinator.clear()
         PetAlertFeed.clear()
         SelectedAlertReport.clear()
         state.value = next
         prefs(context).edit().putBoolean("enabled", next.enabled).putBoolean("show_content", next.showContent)
-            .putStringSet("packages", next.packages.toSet()).apply()
+            .putStringSet("packages", next.packages.toSet()).putBoolean("whatsapp_replies", next.whatsAppReplies).apply()
     }
 }
