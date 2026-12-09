@@ -5,7 +5,7 @@ import android.os.Looper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-internal enum class ReportStage { GROUP_WAIT, GROUP_CHILD_AVAILABLE, QUEUED, OPENED, UNAVAILABLE, PROFILE, PRIVATE, DEFERRED, ANDROID_BLOCKED, DUPLICATE }
+internal enum class ReportStage { GROUP_WAIT, GROUP_CHILD_AVAILABLE, QUEUED, OPENED, UNAVAILABLE, PROFILE, PRIVATE, DEFERRED, ANDROID_BLOCKED, DUPLICATE, CALL_PRIORITY }
 
 internal const val CATEGORY_SHORTCUT_MS = 120_000L
 internal data class AppAlertStatus(

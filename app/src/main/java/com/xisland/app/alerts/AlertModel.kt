@@ -1,6 +1,7 @@
 package com.xisland.app.alerts
 
 internal const val PREVIEW_LIFETIME_MS = 7_000L
+internal const val CALL_OVERLAY_LIMIT_MS = 35_000L
 internal const val DUPLICATE_INTERVAL_MS = 1_500L
 
 internal enum class AppAlertScope { ALL, SELECTED }
@@ -15,7 +16,8 @@ internal data class AlertPreferences(
     val packages: Set<String> = emptySet(),
     val whatsAppReplies: Boolean = false,
     val scope: AppAlertScope = AppAlertScope.ALL,
-    val excludedPackages: Set<String> = emptySet()
+    val excludedPackages: Set<String> = emptySet(),
+    val animateIncomingCalls: Boolean = true
 ) {
     val hasApps: Boolean get() = scope == AppAlertScope.ALL || packages.isNotEmpty()
 
@@ -40,7 +42,8 @@ internal data class IncomingAlert(
     val ongoing: Boolean = false,
     val secret: Boolean = false,
     val deferredCategory: Boolean = false,
-    val interceptedByDnd: Boolean = false
+    val interceptedByDnd: Boolean = false,
+    val isIncomingCall: Boolean = false
 )
 internal enum class PopupRoute { NONE, PROFILE, PRIVATE, DEFERRED, ANDROID_BLOCKED, IMMEDIATE, GROUP_FALLBACK }
 
@@ -51,7 +54,7 @@ internal fun popupRoute(
         !preferences.includes(incoming.packageName) -> PopupRoute.NONE
     incoming.anotherProfile -> PopupRoute.PROFILE
     incoming.secret -> PopupRoute.PRIVATE
-    incoming.ongoing || incoming.deferredCategory -> PopupRoute.DEFERRED
+    (incoming.ongoing || incoming.deferredCategory) && !incoming.isIncomingCall -> PopupRoute.DEFERRED
     incoming.interceptedByDnd -> PopupRoute.ANDROID_BLOCKED
     incoming.systemSummary -> PopupRoute.GROUP_FALLBACK
     else -> PopupRoute.IMMEDIATE
@@ -69,11 +72,13 @@ internal data class PetAlert(
     val content: String? = null,
     val postedAt: Long,
     val testTag: String? = null,
-    val replyPostTime: Long? = null
+    val replyPostTime: Long? = null,
+    val isIncomingCall: Boolean = false
 ) {
-    val expiresAt: Long get() = postedAt + PREVIEW_LIFETIME_MS
+    val expiresAt: Long get() = postedAt + if (isIncomingCall) CALL_OVERLAY_LIMIT_MS else PREVIEW_LIFETIME_MS
     fun samePresentation(other: PetAlert): Boolean =
-        key == other.key && title == other.title && content == other.content && replyPostTime == other.replyPostTime
+        key == other.key && title == other.title && content == other.content &&
+            replyPostTime == other.replyPostTime && isIncomingCall == other.isIncomingCall
 }
 
 internal fun isDuplicate(previous: PetAlert?, next: PetAlert) =

@@ -62,3 +62,12 @@ key and platform post time after a tap and again before Send, checking active st
 ranking and exact action identity. The reply coordinator grants one in-memory token to an unexported
 composer and consumes it before handing off the text. Backgrounding or screen-off clears the draft;
 no RemoteInput payload is persisted. The SDK handoff is distinct from message delivery.
+
+### Incoming-call alert routing
+
+A genuine personal-profile Android CallStyle incoming event can bypass the ordinary ongoing
+notification exclusion, but not Android ranking, DND, app filters or lock/privacy gating. The
+short-lived feed preempts ordinary previews and owns at most one unexpired previous/incoming
+ordinary alert while a call is visible. Notification replacement/removal, rank filtering, screen
+suspension and lifetime expiry clear the call overlay. The original app remains responsible for
+telephony, answer/decline and any full-screen UI.

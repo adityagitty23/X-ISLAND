@@ -17,10 +17,11 @@
 | Notification popups | Partial; device retest pending | Opt-in Android listener; all eligible apps by default on fresh setup, exceptions and selected-only mode, app-only/optional text, grouped fallback and one last-event status. No notification cancellation. Listener setup, a quiet real Android diagnostic, side-placement fallback, and user-facing app and recent-channel settings shortcuts are available. App-side native heads-up suppression is restricted; video reveal remains pending. |
 | WhatsApp reply | Partial; device validation pending | Opt-in short-lived private composer, explicit Send with active-source revalidation and a real WhatsApp free-form Reply action; unavailable on summaries, lock screen and unsupported notifications |
 | Video/gaming and selected apps | Pending / restricted | Only hide when locally verified by a supported signal; no blanket video detection claim |
-| Music, calls, Bluetooth and earbuds | Pending / restricted | Capability-driven media/call/device events; no simulated data or unauthorized controls |
+| Incoming call animation | Implemented; build only | Android 14+ actual incoming CallStyle notifications, as available; bounce, configurable toggle, priority and optional caller title. No answer/reject, cellular fallback or ongoing-call states. No device validation. |
+| Music, broader calls, Bluetooth and earbuds | Pending / restricted | Capability-driven media/call/device events; no simulated data or unauthorized controls |
 | Navigation, downloads/uploads and screen recording indicators | Pending / restricted | Derive only from supported activity sources; use indeterminate progress when real percentage unavailable |
 | Multi-activity, smart live activities | Pending | Priority queue; sports, weather, travel, deliveries, calendar, fitness and device monitors need separate sources and tests |
-| Animation registry | Partial | 178 approved names; Speech Bubble has a first native implementation pending device confirmation. The other 177 remain pending. |
+| Animation registry | Partial | 178 approved names; first-pass Speech Bubble and partial incoming call behavior are implemented, with no device acceptance. See the registry for individual statuses. |
 | Remaining studios | Pending | Animation, Blur, Position, Quick Settings, Notification, Live Activity, Music, Charging, Sticker, Privacy and Performance, and deeper implementations within existing character settings |
 | PNG, wallpaper sync, rings and Glyph | Pending / conditional | Use photo picker, local decode, platform wallpaper colour where exposed; Glyph depends on supported Nothing APIs and device |
 | Release signing / validation | Pending | A debug APK is not a production release |

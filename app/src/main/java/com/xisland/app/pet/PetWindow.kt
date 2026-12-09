@@ -277,6 +277,7 @@ internal class PetWindow(
     }
 
     private fun updateReaction() {
+        pet.incomingCall = alert?.isIncomingCall == true
         pet.reaction = activityEyes(alert != null, snap.charging, snap.battery, snap.clock?.done(snap.now) == true)
     }
 

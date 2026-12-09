@@ -17,9 +17,17 @@ Repository baseline: `62d6b7c` from `codex/android-foundation`; work on `codex/p
 | 11. Compatibility and performance | Nothing OS video/gaming profiles, rotation, battery saver, 60/120 Hz traces, lifecycle, permission coverage | Test matrix on Nothing Phone (2) / Android 16; benchmark jank and battery, fix blockers |
 | 12. Release | Signed APK, release notes and upgrading instructions | Full regression, signing material approved and held securely, APK verified and installed before release |
 
-## Release discipline
+## Current build cadence (owner direction)
 
-- Build/test/lint at each milestone. Keep machine-checkable tests for positioning, gestures, clocks, registry cardinality and state/event reducers.
+Continue implementing and assembling APKs without waiting for a phone test. Do not run separate
+unit, lint, emulator or device checks until the owner requests them again. Retain the test suites and
+separate build and signer verification from product behavior; do not describe unchecked milestones
+as tested or accepted. The validation gates below remain available as reference, not work blocking
+current implementation.
+
+## Release discipline and optional validation reference
+
+- When testing is resumed, build/test/lint at each milestone. Keep machine-checkable tests for positioning, gestures, clocks, registry cardinality and state/event reducers.
 - Any data source must pass privacy and failure-path tests before use. Prefer local sources; no mandatory service. If a provider or credential is needed, defer only that integration and describe what is needed.
 - Do not show a preset in the runtime selection menu until that preset is bound to real signals and has a renderer. Mark tested regions separately from device-dependent or restricted behavior.
 - Progress gates determine delivery; the first APK is for focused validation, not an estimate for final release.

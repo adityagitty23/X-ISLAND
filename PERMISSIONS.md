@@ -40,3 +40,11 @@ autofill and requests that the keyboard not learn from the draft. Android keyboa
 typing as usual. Drafts and capability state are not logged or saved; the session ends on
 replacement or removal, leaving the composer, opt-out, expiry, sleep or
 notification-service loss. Only explicit Send hands the typed text to the installed WhatsApp app.
+
+## Android incoming calls
+
+The optional incoming-call animation reads Android 14+ CallStyle incoming state from the existing
+listener permission. It does not request phone, contacts, microphone or call log access, invoke
+any call action, or cancel a notification. App names alone are sufficient to render the animation
+without message-preview permission. Only the user's unlocked-preview choice allows a sanitized
+title, never persisted or shown on the lock screen. Protected notifications may not be available.

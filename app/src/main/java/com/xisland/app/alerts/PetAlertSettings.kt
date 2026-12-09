@@ -22,7 +22,8 @@ internal object PetAlertSettings {
             packages = p.getStringSet("packages", emptySet()).orEmpty().toSet(),
             whatsAppReplies = p.getBoolean("whatsapp_replies", false),
             scope = alertScopeFromStorage(p.getString("app_scope", null), p.contains("packages")),
-            excludedPackages = p.getStringSet("excluded_packages", emptySet()).orEmpty().toSet()
+            excludedPackages = p.getStringSet("excluded_packages", emptySet()).orEmpty().toSet(),
+            animateIncomingCalls = p.getBoolean("animate_incoming_calls", true)
         )
     }
 
@@ -36,6 +37,7 @@ internal object PetAlertSettings {
         state.value = next
         prefs(context).edit().putBoolean("enabled", next.enabled).putBoolean("show_content", next.showContent)
             .putStringSet("packages", next.packages.toSet()).putBoolean("whatsapp_replies", next.whatsAppReplies)
-            .putString("app_scope", next.scope.name).putStringSet("excluded_packages", next.excludedPackages.toSet()).apply()
+            .putString("app_scope", next.scope.name).putStringSet("excluded_packages", next.excludedPackages.toSet())
+            .putBoolean("animate_incoming_calls", next.animateIncomingCalls).apply()
     }
 }

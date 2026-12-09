@@ -51,8 +51,8 @@ All 178 approved activity/transition names and preview behaviors were recovered 
 
 ## Calls (12)
 
-- `calls-01` **Incoming Call** • Pending — Caller information with answer and decline.
-- `calls-02` **Compact Call Bubble** • Pending — Minimal incoming call indicator.
+- `calls-01` **Incoming Call** • Partial — Real compatible Android 14+ incoming-call bounce and bubble; answer and decline remain in Android.
+- `calls-02` **Compact Call Bubble** • Partial — Android CallStyle incoming identifier, with reduced-motion fallback; device validation not run.
 - `calls-03` **Call Connecting** • Pending — Gentle pulse while connecting.
 - `calls-04` **Ongoing Call Spectrum** • Pending — Call duration and animated voice indicator.
 - `calls-05` **Expanded Call Controls** • Pending — Mute, speaker, keypad and end call.
@@ -160,7 +160,7 @@ All 178 approved activity/transition names and preview behaviors were recovered 
 - `multiple-activities-03` **Liquid Bubble Separation** • Pending — New activity emerges from the pet.
 - `multiple-activities-04` **Liquid Bubble Merging** • Pending — Finished activities merge back into the pet.
 - `multiple-activities-05` **Activity Priority Switch** • Pending — Important activity moves to the foreground.
-- `multiple-activities-06` **Incoming Call Override** • Pending — Incoming call temporarily takes priority.
+- `multiple-activities-06` **Incoming Call Override** • Partial — Incoming CallStyle alert takes priority in the popup feed; full activity priority is pending.
 - `multiple-activities-07` **Activity Card Stack** • Pending — Multiple activities in stacked cards.
 - `multiple-activities-08` **Floating Activity Bubbles** • Pending — Gentle independent floating indicators.
 - `multiple-activities-09` **Activity Counter** • Pending — Small badge indicates hidden activities.

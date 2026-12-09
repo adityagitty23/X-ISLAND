@@ -13,6 +13,7 @@ A native, root-free floating Android companion for Nothing Phone (2) on Android 
 - Local timer and stopwatch, charging/battery status, and controls that open Android panels or toggle the actual flashlight with consent.
 - Animated notifications from all eligible apps are on by default after granting Android Notification access and starting the pet. New apps are included in All apps mode. Use **Choose apps** for exceptions or selected-only mode; upgrades retain saved choices. The original stays in the shade. Use **Send quiet test notification** to check listener delivery and **Android popup settings** to reach each chosen app’s Android controls, or **Android category for last alert** when a recent eligible individual alert provides a category. X-ISLAND does not disable heads-up popups automatically.
 - Conditional **WhatsApp quick replies** under Pet notifications. Enable message text and allow WhatsApp alerts first. An eligible popup offers **Reply**; the composer hands off only if the original Android action is still active when you press **Send**. This requires device validation.
+- **Incoming call animation** uses compatible Android 14+ call notifications. It shows a ringing bubble but leaves call controls to Android. Call content is hidden unless unlocked text previews are enabled.
 - The pet is hidden while locked and is restored after unlock. Whole-phone restart restoration is a separate opt-in toggle. Confirm both on-device.
 - Portrait/landscape geometry and independently saved positions; system blur behind the expanded panel when Android exposes it, with a dim fallback.
 
@@ -23,10 +24,10 @@ This is a **test build**, not the finished X-ISLAND release. See [feature matrix
 Use JDK 17 and Android SDK 36 with Build Tools 36.0.0.
 
 ```bash
-./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+./gradlew :app:assembleDebug -x :app:lintVitalDebug -x :app:lintVitalAnalyzeDebug -x :app:lintVitalReportDebug
 ```
 
-Windows: `gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug`.
+On Windows, replace `./gradlew` with `gradlew.bat`. Build-only milestones do not run separate checks; the existing test and lint tasks are available on request.
 
 The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. See [device testing](DEVICE_TESTING.md), [development plan](DEVELOPMENT_PLAN.md), [architecture](ARCHITECTURE.md), [permissions](PERMISSIONS.md), [progress](PROGRESS.md), and [changelog](CHANGELOG.md).
 

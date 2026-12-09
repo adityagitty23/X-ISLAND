@@ -107,3 +107,15 @@ button changes appearance without resetting controls, position, or notification 
 Gradle assemble, 73 unit tests and Android lint passed. Verified package/version, Android 16 target,
 signer continuity, 16 KB alignment and unchanged permissions. On-device design fidelity and real
 notification delivery remain open acceptance checks.
+
+## Alpha13 incoming-call animation (build-only milestone)
+
+The pet reacts to real incoming CallStyle notifications that Android 14+ exposes for enabled
+apps in the personal profile. The bounce respects reduced motion, the short incoming-call
+bubble takes priority over ordinary alerts, and one unexpired alert can be restored. Caller
+text uses the existing unlocked opt-in; no dialer role, call-control action, new permission,
+or simulated call is used.
+
+Assemble completed; package, version, Android 16 target, matching signer and 16 KB alignment
+verified. Existing permission list is unchanged. As requested, separate unit, lint, emulator
+and device tests were not run. Live compatibility has not been verified.

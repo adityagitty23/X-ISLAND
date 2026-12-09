@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -80,8 +81,10 @@ class PetNotificationListener : NotificationListenerService() {
 
     private fun emit(alert: PetAlert, channelId: String? = null) {
         SelectedAlertReport.set(alert.packageName, alert.appLabel, alert.postedAt, ReportStage.QUEUED, channelId)
-        if (!PetAlertFeed.post(alert)) {
-            SelectedAlertReport.set(alert.packageName, alert.appLabel, alert.postedAt, ReportStage.DUPLICATE, channelId)
+        val outcome = PetAlertFeed.post(alert)
+        if (outcome != AlertPostResult.SHOWN) {
+            SelectedAlertReport.set(alert.packageName, alert.appLabel, alert.postedAt,
+                if (outcome == AlertPostResult.DEFERRED_BY_CALL) ReportStage.CALL_PRIORITY else ReportStage.DUPLICATE, channelId)
         }
     }
 
@@ -105,12 +108,18 @@ class PetNotificationListener : NotificationListenerService() {
         val ranked = rankingMap.getRanking(sbn.key, ranking)
         val interrupted = ranked &&
             (!ranking.matchesInterruptionFilter() || ranking.importance == NotificationManager.IMPORTANCE_NONE)
+        val summary = n.flags and Notification.FLAG_GROUP_SUMMARY != 0
+        val anotherProfile = sbn.user != Process.myUserHandle()
+        val secret = n.visibility == Notification.VISIBILITY_SECRET
+        val call = prefs.animateIncomingCalls && ranked && !interrupted && !summary && !anotherProfile &&
+            !secret && isPlatformIncomingCall(n)
+        if (!call) PetAlertFeed.endCall(sbn.key)
         val candidate = IncomingAlert(
-            packageName = pkg, ownPackage = pkg == packageName, anotherProfile = sbn.user != Process.myUserHandle(),
-            systemSummary = n.flags and Notification.FLAG_GROUP_SUMMARY != 0,
+            packageName = pkg, ownPackage = pkg == packageName, anotherProfile = anotherProfile,
+            systemSummary = summary,
             ongoing = sbn.isOngoing || n.flags and Notification.FLAG_FOREGROUND_SERVICE != 0,
-            secret = n.visibility == Notification.VISIBILITY_SECRET,
-            deferredCategory = n.category in deferred, interceptedByDnd = interrupted
+            secret = secret, deferredCategory = n.category in deferred, interceptedByDnd = interrupted,
+            isIncomingCall = call
         )
         val route = popupRoute(prefs, candidate, overlayRunning = true, unlocked = true)
         // No package metadata from work/other profiles or secret alerts is retained.
@@ -131,6 +140,14 @@ class PetNotificationListener : NotificationListenerService() {
             }
             PopupRoute.IMMEDIATE -> {
                 if (group != null) { groups.noteChild(group, now); scheduleGrouped() }
+                if (call) {
+                    val caller = if (prefs.showContent) runCatching {
+                        previewText(n.extras?.getCharSequence(Notification.EXTRA_TITLE), 65)
+                    }.getOrNull() else null
+                    emit(PetAlert(sbn.key, pkg, label, title = "Incoming call", content = caller,
+                        postedAt = now, isIncomingCall = true))
+                    return
+                }
                 val (title, body) = if (prefs.showContent) runCatching {
                     previewText(n.extras?.getCharSequence(Notification.EXTRA_TITLE), 65) to
                         previewText(n.extras?.getCharSequence(Notification.EXTRA_TEXT), 140)
@@ -146,6 +163,25 @@ class PetNotificationListener : NotificationListenerService() {
             PopupRoute.ANDROID_BLOCKED -> SelectedAlertReport.set(pkg, label, now, ReportStage.ANDROID_BLOCKED)
             PopupRoute.NONE, PopupRoute.PROFILE, PopupRoute.PRIVATE -> Unit
         }
+    }
+
+    private fun isPlatformIncomingCall(n: Notification): Boolean {
+        if (Build.VERSION.SDK_INT < 34 || n.category != Notification.CATEGORY_CALL) return false
+        return runCatching {
+            n.extras?.getString(Notification.EXTRA_TEMPLATE) == Notification.CallStyle::class.java.name &&
+                n.extras?.getInt(Notification.EXTRA_CALL_TYPE) == Notification.CallStyle.CALL_TYPE_INCOMING
+        }.getOrDefault(false)
+    }
+
+    override fun onNotificationRankingUpdate(rankingMap: RankingMap) {
+        val call = PetAlertFeed.current.value?.takeIf { it.isIncomingCall } ?: return
+        val rank = Ranking()
+        if (!canShowNow()) {
+            PetAlertFeed.clear()
+            return
+        }
+        if (!rankingMap.getRanking(call.key, rank) || !rank.matchesInterruptionFilter() ||
+            rank.importance == NotificationManager.IMPORTANCE_NONE) PetAlertFeed.endCall(call.key)
     }
 
     /** Re-read exactly this still-active Android notification, not the alert cached by the popup. */

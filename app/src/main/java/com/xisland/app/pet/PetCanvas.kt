@@ -87,6 +87,13 @@ internal class PetCanvas(context: Context) : View(context) {
             field = value
             invalidate()
         }
+    var incomingCall = false
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
     var reaction: PetEye? = null
         set(value) {
             if (field == value) return
@@ -113,7 +120,7 @@ internal class PetCanvas(context: Context) : View(context) {
         } ?: 0f
         val size = min(width, height) / 110f
         if (size <= 0f) return
-        val tf = petTransform(appearance.motion, t, noMotion)
+        val tf = petTransform(if (incomingCall) PetMotion.BOUNCE else appearance.motion, t, noMotion)
         canvas.save()
         canvas.translate(width / 2f, height / 2f)
         canvas.scale(size * tf.sx * (1f + pulse * .06f), size * tf.sy * (1f - pulse * .04f))

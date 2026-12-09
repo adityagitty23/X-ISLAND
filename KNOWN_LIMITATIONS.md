@@ -7,3 +7,8 @@
 - A normal root-free overlay cannot blur system status icons or optically refract arbitrary apps. Window blur may be disabled by Android; supported blur/dim fallbacks and app-drawn optical materials remain distinct.
 - OEM service management, permission revocation, security screens, force-stop and reboot restrictions can hide the pet. Boot restore is optional and cannot bypass force-stop or unlock gates.
 - Hardware-specific Glyph, media capability, other external integrations, optical materials, and adaptive 120 Hz need real measurements and device verification. See the [feature matrix](FEATURE_MATRIX.md) and [test plan](DEVICE_TESTING.md).
+
+Incoming-call animation is available only when Android 14+ supplies the source's incoming
+[CallStyle state](https://developer.android.com/reference/android/app/Notification.CallStyle).
+A dialer or calling app that does not expose this notification type may not appear. The pet does
+not replace the lock-screen dialer, answer or decline a call, or report connected/missed state yet.

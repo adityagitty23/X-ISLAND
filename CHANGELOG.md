@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-pet-alpha13
+
+- Add an enabled-by-default incoming call animation for Android 14+ notifications that expose actual incoming CallStyle state. Existing app exclusions and Android privacy filters still apply.
+- Show a bounce and incoming-call bubble ahead of ordinary alerts. Restore one still-fresh alert when ringing ends; never queue notification history.
+- Caller text is optional through the existing unlocked preview switch. Keep Android’s original alert and answer/decline controls untouched. No additional permissions.
+- At the owner’s request, compile and sign this APK without separate unit, lint, emulator or phone test runs.
+
 ## 0.2.0-pet-alpha12
 
 - Fresh installs start with the approved Peach Mochi pet: Mochi body, Pastel Jelly surfaces, Kawaii Sparkle eyes, 100% eye size and spacing, and adjustable blush at 80%.

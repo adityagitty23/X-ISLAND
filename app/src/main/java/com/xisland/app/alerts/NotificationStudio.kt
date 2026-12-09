@@ -86,6 +86,11 @@ internal fun NotificationStudio(access: Boolean, openAccess: () -> Unit, sendTes
     AlertSwitch("Show pet popups", prefs.enabled, access || prefs.enabled) { on ->
         PetAlertSettings.save(context, prefs.copy(enabled = on))
     }
+    AlertSwitch("Incoming call animation", prefs.animateIncomingCalls, prefs.enabled && android.os.Build.VERSION.SDK_INT >= 34) { on ->
+        PetAlertSettings.save(context, prefs.copy(animateIncomingCalls = on))
+    }
+    Text(if (android.os.Build.VERSION.SDK_INT >= 34) "Uses incoming call notifications from compatible apps. Answer and decline in Android."
+         else "Incoming call animation needs Android 14 or later.")
     AlertSwitch("Show message text while unlocked", prefs.showContent, prefs.enabled) { on ->
         PetAlertSettings.save(context, prefs.copy(showContent = on))
     }
@@ -135,6 +140,7 @@ internal fun NotificationStudio(access: Boolean, openAccess: () -> Unit, sendTes
         ReportStage.DEFERRED -> "Ongoing, call, alarm, or progress notification; not shown as a regular popup."
         ReportStage.ANDROID_BLOCKED -> "Android’s notification filter blocked this alert."
         ReportStage.DUPLICATE -> "Duplicate update; no new popup."
+        ReportStage.CALL_PRIORITY -> "An incoming call took priority over this pet popup."
     }) else if (setup == PopupSetup.READY) Text("Waiting for a new eligible alert.")
     if (access && connected && recent?.channelId != null) {
         OutlinedButton(onClick = {
